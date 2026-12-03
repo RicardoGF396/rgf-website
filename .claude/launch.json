@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "dev",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["/Users/cocho/Documents/code/rgf-website/node_modules/next/dist/bin/next", "dev", "/Users/cocho/Documents/code/rgf-website"],
+      "port": 3000
+    }
+  ]
+}

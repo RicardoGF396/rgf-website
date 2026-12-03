@@ -1,0 +1,25 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+
+  // Code style: oxfmt's defaults match Prettier (semicolons, double quotes,
+  // trailing commas, 2-space indent). Only printWidth differs: 100, not 80.
+
+  // Tailwind CSS class sorting — same algorithm as prettier-plugin-tailwindcss.
+  // `stylesheet` is the Tailwind v4 entry point, so sorting follows YOUR theme.
+  // `functions` also sorts classes passed to helpers like cn() / clsx() / cva().
+  "sortTailwindcss": {
+    "stylesheet": "src/app/globals.css",
+    "functions": ["cn", "clsx", "cva", "twMerge", "tw"],
+    "attributes": ["classList"]
+  },
+
+  // Import sorting: builtin -> external -> @/ internal -> relative -> styles
+  "sortImports": {
+    "newlinesBetween": true,
+    "internalPattern": ["@/"]
+  },
+
+  "sortPackageJson": true,
+
+  "ignorePatterns": [".next/**", "out/**", "build/**", "pnpm-lock.yaml"]
+}

@@ -1,0 +1,281 @@
+@import "tailwindcss";
+
+/* Wire the Next.js font loaders into Tailwind's theme.
+   These variables are defined by the classes next/font puts on <html>, so they
+   go in an `inline` block to be substituted at the point of use.
+   Mapping `--font-sans` also changes the default body font, because Tailwind
+   derives `--default-font-family` from it. */
+@theme inline {
+  --font-sans: var(--font-inter);
+  --font-handwriting: var(--font-shantell);
+}
+
+@theme {
+  /* Colours that are not on the zinc scale. Each has a dark value further
+     down, under "Dark theme".
+     - page: the background of the site.
+     - surface: things that sit on the page (nav, buttons, chips).
+     - line: the border of a surface. border: a quieter hairline.
+     - frame: the thick border around a project card.
+     - pill: the bottom of the gradient on the nav's active pill. */
+  --color-page: #ffffff;
+  --color-surface: #ffffff;
+  --color-line: #cdcdcd;
+  --color-border: #e8e8e8;
+  --color-frame: #f5f5f3;
+  --color-pill: #f3f2ef;
+
+  /* Slight overshoot (peaks at 104%): reads as momentum, not as a glitch. */
+  --ease-pill: cubic-bezier(0.34, 1.35, 0.64, 1);
+  /* No overshoot, so the pill never looks like it is inflating. */
+  --ease-pill-width: cubic-bezier(0.32, 0.72, 0, 1);
+
+  /* Card edge: the full border colour along the bottom, fading toward the top.
+     `to top` puts the first stop at the bottom. The second stop is the same
+     colour at 40% alpha rather than a lighter grey, so the top of the edge
+     dissolves into whatever the card sits on instead of drawing a pale line. */
+  --gradient-card-edge: linear-gradient(
+    to top,
+    var(--color-line),
+    color-mix(in oklab, var(--color-line) 10%, transparent)
+  );
+
+  /* Same `ping` keyframes and easing Tailwind ships, just a calmer tempo:
+     1s reads as an alert, 3s reads as a heartbeat. `duration-*` cannot do this
+     -- it sets `transition-duration`, which an animation never reads. */
+  --animate-ping-slow: ping 3s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+/* ---- Dark theme ----
+   The site follows the system setting; there is no switch.
+
+   Nothing in the components says "dark". Instead the zinc scale itself turns
+   over: a step is a distance from the page, not a fixed grey. `zinc-50` is the
+   step closest to the background and `zinc-950` the furthest, in both themes.
+   So `text-zinc-800` is a heading, `bg-zinc-100` a subtle fill and
+   `border-zinc-200` a divider whichever theme is on, and new code written with
+   zinc works in both without doing anything.
+
+   The values are tuned rather than mirrored, so that body and muted text keep
+   about the contrast they have on white.
+
+   Two things to keep in mind:
+   - Do not pair zinc with `dark:` (`text-zinc-800 dark:text-zinc-200`): the
+     scale already flipped, so that flips it back. `dark:` is still right for
+     colours that do not flip: white, black and the accents (green, amber...).
+   - Over a picture, use `white` / `black`, never zinc: the picture does not
+     change with the theme. */
+:root {
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-page: #111113;
+    --color-surface: #1b1b1e;
+    --color-line: #3a3a40;
+    --color-border: #2a2a2e;
+    --color-frame: #232326;
+    --color-pill: #2e2e33;
+
+    --color-zinc-50: #18181b;
+    --color-zinc-100: #212124;
+    --color-zinc-200: #2e2e33;
+    --color-zinc-300: #3f3f46;
+    --color-zinc-400: #6b6b75;
+    --color-zinc-500: #8b8b95;
+    --color-zinc-600: #a9a9b2;
+    --color-zinc-700: #d0d0d6;
+    --color-zinc-800: #e6e6ea;
+    --color-zinc-900: #f4f4f5;
+    --color-zinc-950: #fafafa;
+  }
+}
+
+/* The nav pill slides and resizes on separate curves on purpose: the travel
+   gets the bounce, the width settles faster and flat. One shared easing makes
+   the pill look like it is being stretched. */
+@utility pill-move {
+  transition:
+    transform 320ms var(--ease-pill),
+    width 250ms var(--ease-pill-width);
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+/* A 1px gradient edge that respects `rounded-*`. `border-image` cannot do this
+   -- it ignores border-radius -- so the frame is a masked pseudo-element: the
+   gradient fills the box, then the mask subtracts everything except the 1px
+   ring. The element's own background is left alone, so `bg-*` and `hover:bg-*`
+   keep working on top of it. */
+@utility card-edge {
+  position: relative;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    padding: 1px;
+    border-radius: inherit;
+    background: var(--gradient-card-edge);
+    /* `mask` is a shorthand and resets mask-composite, so it has to come first. */
+    mask:
+      linear-gradient(#000, #000) content-box,
+      linear-gradient(#000, #000);
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+}
+
+/* A box with the proportions of an image (`--cover-ratio` is width / height)
+   that covers its container exactly like `object-fit: cover` would, except the
+   overflow is real: the container clips it. The container needs
+   `container-type: size` for the cq units to resolve against it. */
+@utility cover-box {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100cqw, 100cqh * var(--cover-ratio));
+  height: max(100cqh, 100cqw / var(--cover-ratio));
+  translate: -50% -50%;
+}
+
+/* The pieces of a project cover (project-cover.tsx) as view-transition layers;
+   `--vt-name` is the name of each.
+   - `root`: the cover itself. `project-cover-rest` is the class of a cover that
+     stays behind: on the one that is morphing, React overrides it with
+     `project-cover`.
+   - `layer`: flies on its own inside the nearest named ancestor.
+   - `frame`: a layer that clips the layers inside it.
+   Browsers without nested groups skip all three blocks: the pieces then stay
+   part of the cover's snapshot, which cross-fades instead. */
+@utility project-cover-root {
+  @supports (view-transition-group: nearest) {
+    view-transition-name: var(--vt-name);
+    view-transition-class: project-cover-rest;
+  }
+}
+@utility project-cover-layer {
+  @supports (view-transition-group: nearest) {
+    view-transition-name: var(--vt-name);
+    view-transition-class: project-cover-layer;
+    view-transition-group: nearest;
+  }
+}
+@utility project-cover-frame {
+  @supports (view-transition-group: nearest) {
+    view-transition-name: var(--vt-name);
+    view-transition-class: project-cover-layer project-cover-frame;
+    view-transition-group: nearest;
+  }
+}
+
+/* ---- Project card -> project page ----
+   The names and classes come from project-cover.tsx and project-detail.tsx;
+   the browser's View Transitions API does the animating. Everything that is
+   not named below simply cross-fades with the rest of the page. */
+
+:root {
+  --project-flight: 640ms;
+  /* Eases in for a moment, then glides to a stop: about three quarters of the
+     way there at the halfway mark. A curve that leaves at full speed covers
+     nearly all the distance in the first few frames, which reads as a jump
+     followed by a crawl. */
+  --project-ease: cubic-bezier(0.45, 0, 0.2, 1);
+}
+
+/* Let clicks through to the live page while a transition is running. */
+::view-transition {
+  pointer-events: none;
+}
+
+/* The cover and the layers inside it travel together. */
+::view-transition-group(.project-cover),
+::view-transition-group(.project-cover-layer) {
+  animation-duration: var(--project-flight);
+  animation-timing-function: var(--project-ease);
+}
+
+/* Keeps the frame's clipping and rounded corners during the transition: a
+   snapshot is taken without them, and the picture is bigger than the frame. */
+::view-transition-group(.project-cover-frame) {
+  overflow: clip;
+  border-radius: var(--radius-xl);
+}
+
+/* Stacking, bottom to top: the page and the covers left behind, the body of
+   the project page, the flying cover, the back link that sits on the banner. */
+::view-transition-group(.project-content) {
+  z-index: 1;
+}
+::view-transition-group(.project-cover) {
+  z-index: 2;
+}
+::view-transition-group(project-back) {
+  z-index: 3;
+}
+
+/* Without nested groups the whole cover is one snapshot. A card and a banner
+   have different proportions, and by default each snapshot keeps its own,
+   which leaves gaps mid-flight; this makes both fill the moving box. */
+@supports not (view-transition-group: nearest) {
+  ::view-transition-group(.project-cover) {
+    overflow: clip;
+    border-radius: var(--radius-xl);
+  }
+  ::view-transition-old(.project-cover),
+  ::view-transition-new(.project-cover) {
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+/* Every cover on the page is named, but only one has a counterpart to fly to.
+   The rest, and the layers that exist on one side only (a card's label and
+   shade), should fade exactly like the page they sit on, so they are given the
+   browser's default cross-fade (250ms, `ease`) instead of inheriting the
+   flight's timing from their group. */
+::view-transition-old(.project-cover-rest):only-child,
+::view-transition-new(.project-cover-rest):only-child,
+::view-transition-old(.project-cover-layer):only-child,
+::view-transition-new(.project-cover-layer):only-child {
+  animation-duration: 250ms;
+  animation-timing-function: ease;
+}
+
+/* What is new on the project page arrives once the cover is well on its way,
+   and leaves before it heads back. `:only-child` is "this element exists on
+   one side of the navigation only", i.e. it is entering or leaving. */
+::view-transition-new(.project-content):only-child {
+  animation: 420ms cubic-bezier(0.2, 0, 0, 1) 240ms both project-rise;
+}
+::view-transition-new(project-back):only-child {
+  animation: 300ms ease-out 340ms both project-fade;
+}
+::view-transition-old(.project-content):only-child,
+::view-transition-old(project-back):only-child {
+  animation: 160ms ease-in both project-fade reverse;
+}
+
+@keyframes project-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes project-rise {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+}

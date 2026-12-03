@@ -1,0 +1,207 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+
+  // Native Rust plugins. Setting this key overwrites oxlint's defaults,
+  // so the default-on ones (eslint, typescript, unicorn, oxc) are listed too.
+  "plugins": [
+    "eslint",
+    "typescript",
+    "unicorn",
+    "oxc",
+    "react",
+    "nextjs",
+    "import",
+    "jsx-a11y",
+    "promise"
+  ],
+
+  // Tailwind CSS v4 rules (unknown / conflicting / deprecated classes, sort order).
+  "jsPlugins": [
+    "oxlint-tailwindcss",
+    // Local rule: statement order inside components / custom hooks.
+    "./tools/oxlint-plugin-component-order.mjs",
+    "./tools/oxlint-plugin-project-boundaries.mjs"
+  ],
+
+  "settings": {
+    "tailwindcss": {
+      "entryPoint": "src/app/globals.css"
+    }
+  },
+
+  // Type-aware linting via oxlint-tsgolint. Turn off here if CI gets slow;
+  // `oxlint --type-aware` still works as a flag.
+  "options": {
+    "typeAware": true
+  },
+
+  "categories": {
+    "correctness": "error",
+    "suspicious": "error",
+    "perf": "error",
+    "pedantic": "warn",
+    "style": "off",
+    "restriction": "off",
+    "nursery": "off"
+  },
+
+  "env": {
+    "browser": true,
+    "es2024": true,
+    "node": true
+  },
+
+  "rules": {
+    // ---- Typing (type-aware: these need oxlint-tsgolint) ----
+    "typescript/no-floating-promises": "error",
+    "typescript/no-misused-promises": "error",
+    "typescript/await-thenable": "error",
+    "typescript/require-await": "error",
+    "typescript/no-unnecessary-type-assertion": "error",
+    "typescript/no-unnecessary-condition": "warn",
+    "typescript/switch-exhaustiveness-check": "error",
+    "typescript/prefer-nullish-coalescing": "error",
+    "typescript/prefer-optional-chain": "error",
+    "typescript/no-unsafe-assignment": "warn",
+    "typescript/no-unsafe-argument": "warn",
+    "typescript/no-unsafe-call": "warn",
+    "typescript/no-unsafe-member-access": "warn",
+    "typescript/no-unsafe-return": "warn",
+    "typescript/restrict-template-expressions": [
+      "warn",
+      { "allowNumber": true, "allowBoolean": true }
+    ],
+
+    // ---- Typing (syntax-only) ----
+    "typescript/no-explicit-any": "error",
+    "typescript/consistent-type-imports": [
+      "error",
+      { "prefer": "type-imports", "fixStyle": "inline-type-imports" }
+    ],
+    "typescript/no-import-type-side-effects": "error",
+    "typescript/array-type": ["error", { "default": "array-simple" }],
+    "typescript/consistent-type-definitions": ["error", "type"],
+    "eslint/no-unused-vars": [
+      "error",
+      {
+        "args": "after-used",
+        "argsIgnorePattern": "^_",
+        "varsIgnorePattern": "^_",
+        "caughtErrorsIgnorePattern": "^_"
+      }
+    ],
+
+    // ---- General correctness / good practice ----
+    "eslint/eqeqeq": ["error", "always", { "null": "ignore" }],
+    "eslint/no-console": ["warn", { "allow": ["warn", "error"] }],
+    "eslint/no-var": "error",
+    "eslint/prefer-const": "error",
+    "eslint/no-param-reassign": "error",
+    "eslint/default-case-last": "error",
+    "eslint/no-else-return": "warn",
+    "eslint/no-throw-literal": "error",
+    "eslint/curly": ["error", "multi-line"],
+
+    // ---- Statement order inside a component / custom hook ----
+    // hooks -> derived values -> handlers -> effects -> early returns -> return
+    "component-order/order": "error",
+
+    // ---- Fronteras de la arquitectura feature-based ----
+    // Resuelve cada import a una ruta real, así que también atrapa los
+    // escapes por ruta relativa (`../otra-feature/...`).
+    "boundaries/feature-boundaries": "error",
+
+    // ---- React / hooks ----
+    "react/jsx-key": "error",
+    "react/jsx-no-target-blank": "error",
+    "react/no-array-index-key": "warn",
+    "react/self-closing-comp": "error",
+    "react/jsx-boolean-value": ["error", "never"],
+    "react/rules-of-hooks": "error",
+    "react/exhaustive-deps": "error",
+
+    // ---- Fronteras de la arquitectura feature-based ----
+    // Una feature se consume SOLO por su index.ts: `@/features/lab`,
+    // nunca `@/features/lab/components/counter`. Y nada importa de `app/`,
+    // que es una hoja del grafo: solo enruta.
+    "eslint/no-restricted-imports": [
+      "error",
+      {
+        "patterns": [
+          {
+            "group": ["next/dist/*", "next/dist/**"],
+            "message": "Import from the public Next.js entry point instead (e.g. next/link, not next/dist/client/link)."
+          }
+        ]
+      }
+    ],
+
+    // ---- Imports ----
+    "import/no-duplicates": "error",
+    "import/no-cycle": "error",
+    "import/no-self-import": "error",
+    "import/first": "error",
+    "import/newline-after-import": "error",
+
+    // ---- Rules that are plain wrong for Next.js / modern React ----
+    // Next.js uses the automatic JSX runtime: React is never imported.
+    "react/react-in-jsx-scope": "off",
+    // `import "./globals.css"` is how Next.js loads stylesheets.
+    "import/no-unassigned-import": "off",
+    // Would demand `readonly` on every prop of every component.
+    "typescript/prefer-readonly-parameter-types": "off",
+
+    // ---- unicorn: pedantic is on as `warn`, these are the ones not worth it ----
+    "unicorn/filename-case": "off",
+    "unicorn/no-null": "off",
+    "unicorn/no-array-reduce": "off",
+    "unicorn/prefer-top-level-await": "off",
+
+    // ---- Tailwind CSS v4 ----
+    "tailwindcss/no-unknown-classes": "error",
+    "tailwindcss/no-conflicting-classes": "error",
+    "tailwindcss/no-contradicting-variants": "error",
+    "tailwindcss/no-duplicate-classes": "error",
+    "tailwindcss/no-dynamic-classes": "error",
+    "tailwindcss/no-deprecated-classes": "error",
+    "tailwindcss/enforce-sort-order": "warn",
+    "tailwindcss/consistent-variant-order": "warn",
+    "tailwindcss/enforce-shorthand": "warn",
+    "tailwindcss/enforce-canonical": "warn",
+    "tailwindcss/no-unnecessary-arbitrary-value": "warn",
+    "tailwindcss/no-unnecessary-whitespace": "warn",
+    "tailwindcss/enforce-consistent-important-position": "warn",
+    "tailwindcss/enforce-consistent-variable-syntax": "warn",
+    "tailwindcss/no-dark-without-light": "warn",
+    "tailwindcss/no-hardcoded-colors": "warn"
+  },
+
+  "overrides": [
+    {
+      // Config files at the repo root are Node-only and may log.
+      "files": ["*.config.{ts,mts,js,mjs}", "*.d.ts"],
+      "rules": {
+        "eslint/no-console": "off",
+        "typescript/no-explicit-any": "off"
+      }
+    },
+    {
+      // Lint tooling walks an untyped ESTree AST, so every node is `any`.
+      // The type-aware "unsafe" family has nothing useful to say here.
+      "files": ["tools/**"],
+      "rules": {
+        "eslint/no-console": "off",
+        "typescript/no-explicit-any": "off",
+        "typescript/no-unsafe-assignment": "off",
+        "typescript/no-unsafe-argument": "off",
+        "typescript/no-unsafe-call": "off",
+        "typescript/no-unsafe-member-access": "off",
+        "typescript/no-unsafe-return": "off",
+        "typescript/strict-boolean-expressions": "off",
+        "typescript/no-unnecessary-condition": "off"
+      }
+    }
+  ],
+
+  "ignorePatterns": [".next/**", "out/**", "build/**", "next-env.d.ts"]
+}
