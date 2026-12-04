@@ -8,6 +8,7 @@ import {
   AboutIntro,
   AboutSkills,
   AboutWelcome,
+  AboutWork,
 } from "@/features/about";
 
 export const metadata: Metadata = {
@@ -19,6 +20,7 @@ export default function AboutPage() {
     <Container>
       <AboutWelcome />
       <AboutIntro />
+      <AboutWork />
       <AboutExperience />
       <AboutSkills />
       <AboutEducation />

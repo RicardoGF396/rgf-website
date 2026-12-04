@@ -23,7 +23,7 @@ function ResumeRow({ entry }: { entry: ResumeEntry }) {
   );
 }
 
-// Rows shared by experience, education and certifications.
+// Rows shared by education and certifications.
 export function ResumeList({ entries }: { entries: ResumeEntry[] }) {
   return (
     <ul className="flex flex-col divide-y divide-zinc-200">

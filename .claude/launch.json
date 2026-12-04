@@ -4,8 +4,22 @@
     {
       "name": "dev",
       "runtimeExecutable": "node",
-      "runtimeArgs": ["/Users/cocho/Documents/code/rgf-website/node_modules/next/dist/bin/next", "dev", "/Users/cocho/Documents/code/rgf-website"],
+      "runtimeArgs": [
+        "/Users/cocho/Documents/code/rgf-website/node_modules/next/dist/bin/next",
+        "dev",
+        "/Users/cocho/Documents/code/rgf-website"
+      ],
       "port": 3000
+    },
+    {
+      "name": "ricardogf",
+      "runtimeExecutable": "sh",
+      "runtimeArgs": [
+        "-c",
+        "cd /Users/cocho/Documents/code/ricardogf && exec node node_modules/next/dist/bin/next dev --port 3002"
+      ],
+      "port": 3002,
+      "autoPort": false
     }
   ]
 }

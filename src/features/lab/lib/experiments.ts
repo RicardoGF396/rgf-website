@@ -11,7 +11,7 @@ export const experiments: Experiment[] = [
     slug: "dithered-mountain",
     title: "Dithered mountain",
     description:
-      "Halftone golden peaks with swaying grass, drifting clouds and a few birds. Same Bayer dithering, no dependencies.",
+      "Halftone green peaks under a snow cap, with swaying grass, drifting clouds and a few birds. Same Bayer dithering, no dependencies.",
   },
   {
     slug: "sprite-follow",

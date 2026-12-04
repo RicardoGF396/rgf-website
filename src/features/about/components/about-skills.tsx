@@ -1,6 +1,7 @@
 import { skillGroups } from "../lib/resume";
 import type { SkillGroup } from "../types";
 import { AboutSection } from "./about-section";
+import { TagList } from "./tag-list";
 
 function SkillGroupRow({ group }: { group: SkillGroup }) {
   return (
@@ -9,16 +10,7 @@ function SkillGroupRow({ group }: { group: SkillGroup }) {
         {group.label}
       </dt>
       <dd>
-        <ul className="flex flex-wrap gap-1.5">
-          {group.skills.map((skill) => (
-            <li
-              key={skill}
-              className="rounded-md border border-zinc-200 bg-surface px-2 py-0.5 text-sm text-zinc-600"
-            >
-              {skill}
-            </li>
-          ))}
-        </ul>
+        <TagList items={group.skills} />
       </dd>
     </div>
   );

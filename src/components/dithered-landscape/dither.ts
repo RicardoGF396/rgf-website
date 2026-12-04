@@ -9,7 +9,18 @@ export type Scene = {
   resize: (width: number, height: number) => void;
   // `threshold` is the Bayer value (0..1) for this cell, for ordered dithering.
   color: (x: number, y: number, t: number, threshold: number) => Rgb;
+  // Whether a cell is backdrop (sky) rather than subject. Only backdrop cells
+  // dissolve; a scene without this is treated as all backdrop.
+  isBackground?: (x: number, y: number) => boolean;
 };
+
+export type DitherOptions = {
+  // Number of cell rows at the top that crumble into the page (see `dissolveTop`).
+  dissolveTop?: number;
+};
+
+// How fast the holes thin out going down: above 1 keeps the first rows sparse.
+const DISSOLVE_CURVE = 1.4;
 
 // Ordered-dithering threshold map (Bayer 4x4).
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
@@ -71,14 +82,32 @@ function paint(image: ImageData, width: number, height: number, t: number, scene
   }
 }
 
+// Makes random backdrop cells in the top `rows` transparent, more of them the
+// closer to the edge, so the scene crumbles into the page instead of ending on
+// a straight line. The pattern depends only on the cell, so it stays still
+// between frames.
+function dissolveTop(image: ImageData, width: number, rows: number, scene: Scene) {
+  const data = image.data;
+  for (let y = 0; y < rows; y++) {
+    const kept = ((y + 0.5) / rows) ** DISSOLVE_CURVE;
+    for (let x = 0; x < width; x++) {
+      if (hash(x, y) < kept) continue;
+      if (scene.isBackground?.(x, y) === false) continue;
+      data[(y * width + x) * 4 + 3] = 0;
+    }
+  }
+}
+
 // Sizes the canvas to its CSS box (at 1/SCALE), animates the scene, and keeps
 // both in sync on resize. Returns a cleanup function.
 export function startDitherLoop(
   canvas: HTMLCanvasElement,
   ctx: CanvasRenderingContext2D,
   scene: Scene,
+  options: DitherOptions = {},
 ): () => void {
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const dissolveRows = options.dissolveTop ?? 0;
   let width = 1;
   let height = 1;
   let image = ctx.createImageData(width, height);
@@ -86,6 +115,7 @@ export function startDitherLoop(
 
   const draw = (time: number) => {
     paint(image, width, height, time * 0.001, scene);
+    if (dissolveRows > 0) dissolveTop(image, width, Math.min(dissolveRows, height), scene);
     ctx.putImageData(image, 0, 0);
   };
 

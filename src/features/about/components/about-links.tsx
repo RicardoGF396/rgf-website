@@ -24,8 +24,10 @@ const PROFILE_LINKS: ProfileLink[] = [
   },
 ];
 
+// No `border`: the edge is the `card-edge` ring, a gradient that is strongest
+// along the bottom and fades toward the top. The fill runs the same way.
 const BUTTON =
-  "flex h-10 items-center justify-center rounded-xl border border-zinc-300 bg-surface text-zinc-600 shadow-xs transition-colors hover:text-zinc-900";
+  "card-edge flex h-10 items-center justify-center rounded-xl bg-linear-to-t from-pill to-surface text-zinc-600 shadow-xs transition-colors hover:text-zinc-900";
 
 const NEW_TAB = { target: "_blank", rel: "noreferrer" };
 

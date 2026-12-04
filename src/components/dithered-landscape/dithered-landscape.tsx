@@ -5,12 +5,22 @@ import { useEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
 
 import { clamp, noise, startDitherLoop, type Rgb, type Scene } from "./dither";
-import { SKY, skyColor } from "./sky";
+import { skyColor } from "./sky";
 
-// Mountain, dark -> light: deep olive shadow (#423808), golden olive (#967D14),
-// ochre (#D9B628), bright yellow (#F7DF4C), and the sky cream for the brightest
-// mist highlights.
-const MOUNTAIN: Rgb[] = [[66, 56, 8], [150, 125, 20], [217, 182, 40], [247, 223, 76], SKY];
+// Mountain, dark -> light: deep pine shadow (#0E3426), the two greens of the
+// lion (#0F6F43, #1B9F60), a sunlit green (#84CC8C) and a pale sage (#D6E8CD)
+// for the brightest slopes.
+const MOUNTAIN: Rgb[] = [
+  [14, 52, 38],
+  [15, 111, 67],
+  [27, 159, 96],
+  [132, 204, 140],
+  [214, 232, 205],
+];
+
+// Snow, shaded -> lit: a cool blue-grey (#AFC4CE) and white.
+const SNOW_SHADE: Rgb = [175, 196, 206];
+const SNOW_LIT: Rgb = [255, 255, 255];
 
 // Grayscale tone map of the reference mountain (white = sky). It is built from
 // `tools/landscape/mountain-reference.jpg` by `tools/landscape/build-tone-map.py`,
@@ -29,6 +39,24 @@ const SKY_TONE = 0.92;
 
 // Only the darkest tones (the shaded foreground) sway, like grass in the wind.
 const SWAY_TONE = 0.4;
+
+// Snow. Heights are fractions of the canvas, 0 at the top; the summit is at
+// about 0.05 and the lower ridges between 0.3 and 0.5.
+// - Snow starts at SNOW_LINE and thickens over SNOW_FADE above it, so the main
+//   peak gets a cap and the shoulders only a dusting. The line wanders by
+//   SNOW_WOBBLE along the range instead of running level.
+// - Snow settles on the lighter slopes: none below ROCK_TONE (steep, shaded
+//   rock keeps showing through), all of it from SNOW_TONE up.
+// - Within the snow, tones under SNOW_SHADE_TONE are in shade.
+const SNOW_LINE = 0.4;
+const SNOW_FADE = 0.2;
+const SNOW_WOBBLE = 0.12;
+const ROCK_TONE = 0.3;
+const SNOW_TONE = 0.6;
+const SNOW_SHADE_TONE = 0.62;
+
+// Cell rows (4px each) over which the top edge dissolves when `dissolveTop` is on.
+const DISSOLVE_ROWS = 10;
 
 type ToneMap = { width: number; height: number; data: Float32Array };
 
@@ -104,6 +132,23 @@ function mountainColor(bright: number, threshold: number): Rgb {
   return MOUNTAIN[clamp(level, 0, MOUNTAIN.length - 1)];
 }
 
+// How much of a cell's neighbourhood is under snow, from 0 to 1. Compared with
+// the dither threshold, it turns the snow line into a scatter of dots that
+// thickens with height.
+function snowCover(tone: number, nx: number, ny: number): number {
+  if (ny > SNOW_LINE + SNOW_WOBBLE / 2 || tone <= ROCK_TONE) return 0;
+  const line = SNOW_LINE + (noise(nx * 7, 1.5) - 0.5) * SNOW_WOBBLE;
+  const height = clamp((line - ny) / SNOW_FADE, 0, 1);
+  const hold = clamp((tone - ROCK_TONE) / (SNOW_TONE - ROCK_TONE), 0, 1);
+  return height * hold;
+}
+
+function snowColor(tone: number, threshold: number): Rgb {
+  // The cells that pass the cover test are the low thresholds, so the shading
+  // is dithered against the opposite end to keep the two patterns apart.
+  return tone + (threshold - 0.5) * 0.3 < SNOW_SHADE_TONE ? SNOW_SHADE : SNOW_LIT;
+}
+
 function landscapeScene(map: ToneMap): Scene {
   let width = 1;
   let height = 1;
@@ -119,12 +164,20 @@ function landscapeScene(map: ToneMap): Scene {
       const ny = y / height;
       if (y < layout.ridge[x]) return skyColor(nx, ny, t, threshold);
       const tone = layout.tone[y * width + x];
+      if (snowCover(tone, nx, ny) > threshold) return snowColor(tone, threshold);
       return mountainColor(mountainBrightness(tone, nx, ny, t), threshold);
     },
+    isBackground: (x, y) => y < layout.ridge[x],
   };
 }
 
-export function DitheredLandscape({ className }: { className?: string }) {
+type DitheredLandscapeProps = {
+  className?: string;
+  /** Crumble the top edge into the page instead of ending on a straight line. */
+  dissolveTop?: boolean;
+};
+
+export function DitheredLandscape({ className, dissolveTop = false }: DitheredLandscapeProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -136,7 +189,8 @@ export function DitheredLandscape({ className }: { className?: string }) {
     let stop = () => {};
     const run = async () => {
       const map = await loadToneMap(TONE_MAP_SRC);
-      if (!cancelled) stop = startDitherLoop(canvas, ctx, landscapeScene(map));
+      const options = dissolveTop ? { dissolveTop: DISSOLVE_ROWS } : {};
+      if (!cancelled) stop = startDitherLoop(canvas, ctx, landscapeScene(map), options);
     };
     // If the tone map fails to load, the canvas just stays empty.
     run().catch(() => {});
@@ -145,7 +199,7 @@ export function DitheredLandscape({ className }: { className?: string }) {
       cancelled = true;
       stop();
     };
-  }, []);
+  }, [dissolveTop]);
 
   return (
     <canvas

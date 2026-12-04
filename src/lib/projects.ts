@@ -63,6 +63,13 @@ export function nextProject(project: Project): Project | undefined {
   return projects[(index + 1) % projects.length];
 }
 
+/** The project before this one, wrapping around from the first to the last. */
+export function previousProject(project: Project): Project | undefined {
+  if (projects.length < 2) return undefined;
+  const index = projects.findIndex((candidate) => candidate.slug === project.slug);
+  return projects[(index - 1 + projects.length) % projects.length];
+}
+
 export function projectHref(project: Project): string {
   return `/projects/${project.slug}`;
 }
@@ -71,3 +78,7 @@ export function projectHref(project: Project): string {
 // back", via <Link transitionTypes>.
 export const PROJECT_OPEN = "project-open";
 export const PROJECT_CLOSE = "project-close";
+// Moving from one project page to another: past its end (next) or past its
+// top (previous). The page slides in the direction of the scroll (globals.css).
+export const PROJECT_NEXT = "project-next";
+export const PROJECT_PREVIOUS = "project-previous";

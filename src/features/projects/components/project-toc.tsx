@@ -4,9 +4,11 @@ import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from "r
 
 import { cn } from "@/lib/utils";
 
+import { BackLink } from "./back-link";
+
 // The index of a project page, sitting just left of the text column: one
 // entry per section, with the one being read highlighted. Clicking an entry
-// scrolls to it.
+// scrolls to it. The way back to the home page sits on top of it.
 //
 // The entries are not declared anywhere. A project's write-up is free-form JSX
 // (see ../content), so the index reads the page instead: every `h2` with an
@@ -38,8 +40,14 @@ function sameEntries(a: Entry[], b: Entry[]): boolean {
   );
 }
 
-// The last section whose heading is above the reading line, or the intro.
+// The last section whose heading is above the reading line, or the intro. At
+// the end of the page it is the last section, which may be too short for its
+// heading to ever get that high.
 function currentId(entries: Entry[]): string {
+  const atEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+  const last = entries.at(-1);
+  if (atEnd && last && window.scrollY > 0) return last.id;
+
   const line = window.innerHeight * READING_LINE;
   let current = INTRO;
   for (const entry of entries) {
@@ -140,37 +148,42 @@ export function ProjectToc({ introLabel }: { introLabel: string }) {
   const { entries, activeId } = useSections(navRef);
 
   return (
-    <nav
-      ref={navRef}
-      aria-label="On this page"
+    <div
       // Anchored to the column, not to the window: its right edge stays 30rem
       // left of the page's centre on any screen. That is half the text column
       // (22.5rem), plus how far wide media reaches out of it (6rem), plus a
       // 1.5rem gap. The box is only as wide as its longest entry, so the
       // entries end at that edge instead of floating in a fixed-width box, and
-      // on narrower windows it shrinks to what is left of the margin.
-      className="fixed top-8 right-[calc(50%+30rem)] hidden max-h-[calc(100svh-4rem)] w-max max-w-[min(11rem,calc(50vw-31rem))] overflow-y-auto xl:block"
+      // on narrower windows it shrinks to what is left of the margin. The
+      // padding (undone by the margin) keeps the button's shadow from being
+      // clipped by the scroll box. `data-project-toc`: globals.css keeps the
+      // index in place while the page moves on to another project.
+      data-project-toc
+      className="fixed top-8 right-[calc(50%+30rem)] -m-1 hidden max-h-[calc(100svh-4rem)] w-max max-w-[min(11rem,calc(50vw-31rem))] overflow-y-auto p-1 xl:block"
     >
-      {entries.length > 0 && (
-        <ul className="flex flex-col gap-3 text-sm">
-          <li>
-            <TocLink href="#" active={activeId === INTRO} onClick={toTop}>
-              {introLabel}
-            </TocLink>
-          </li>
-          {entries.map((entry) => (
-            <li key={entry.id}>
-              <TocLink
-                href={`#${entry.id}`}
-                active={activeId === entry.id}
-                onClick={toSection(entry.heading)}
-              >
-                {entry.title}
+      <BackLink className="mb-6" />
+      <nav ref={navRef} aria-label="On this page">
+        {entries.length > 0 && (
+          <ul className="flex flex-col gap-3 text-sm">
+            <li>
+              <TocLink href="#" active={activeId === INTRO} onClick={toTop}>
+                {introLabel}
               </TocLink>
             </li>
-          ))}
-        </ul>
-      )}
-    </nav>
+            {entries.map((entry) => (
+              <li key={entry.id}>
+                <TocLink
+                  href={`#${entry.id}`}
+                  active={activeId === entry.id}
+                  onClick={toSection(entry.heading)}
+                >
+                  {entry.title}
+                </TocLink>
+              </li>
+            ))}
+          </ul>
+        )}
+      </nav>
+    </div>
   );
 }

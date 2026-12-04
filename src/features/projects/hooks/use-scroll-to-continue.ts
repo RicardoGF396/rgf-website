@@ -1,38 +1,47 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
 
-import { PROJECT_OPEN } from "@/lib/projects";
+import { PROJECT_NEXT, PROJECT_PREVIOUS } from "@/lib/projects";
 
-// "Keep scrolling to continue". The target is the last thing on the page.
-// Getting to the end of the page does nothing by itself: the reader has to
-// keep pushing against the end for a moment, and only then does `href` open.
+// "Keep scrolling to continue", in either direction: down against the end of
+// the page opens the next project, up against the top opens the previous one.
+// Getting to that edge does nothing by itself: the reader has to keep pushing
+// against it for a moment, and only then does `href` open.
 //
 // What is measured is how long the pushing has gone on, not how far. Distance
 // cannot be compared across devices: one flick on a trackpad reports thousands
 // of pixels, a notch of a mouse wheel about a hundred. Time can: every wheel
-// or touch event that arrives while the page is at its end is credited with
+// or touch event that arrives while the page is at its edge is credited with
 // the time since the previous one, up to a cap, and less if it barely moved.
 // A bar fills with that credit and drains again once the pushing stops.
 //
 // Nothing here tries to tell a deliberate push from a trackpad's inertia; an
 // earlier version did, and the guess failed on back-to-back swipes. Inertia is
-// simply input like any other: the tail of the swipe that reached the end
-// fills part of the bar and then lets it drain, which also shows the reader
-// what the bar is for. One swipe cannot fill it; a second one, or holding the
-// scroll, does.
+// simply input like any other: the tail of a gentle swipe fills part of the
+// bar and then lets it drain, which also shows the reader what the bar is for.
+// A firm push, or holding the scroll, fills it in about a second.
 //
 // The progress is exposed to CSS on the target as `--pull` (0 to 1), with
 // `--pull-ms` as the time the bar should take to get there.
 
-// Continuous pushing it takes to open the next page.
-const PULL_MS = 1400;
+/** Which edge of the page is pushed against: `down` is its end, `up` its top. */
+export type PullDirection = "down" | "up";
+
+// How the navigation is tagged, so the page can slide the way the reader scrolled.
+const TRANSITION_TYPE: Record<PullDirection, string> = {
+  down: PROJECT_NEXT,
+  up: PROJECT_PREVIOUS,
+};
+
+// Continuous pushing it takes to open the other page.
+const PULL_MS = 900;
 // The most a single event is credited with. Trackpads report every frame; a
 // mouse wheel reports in bursts, and this is what a notch after a short pause
 // is worth.
 const MAX_STEP_MS = 200;
 // Pixels per millisecond that count as pushing at full strength. Slower input
 // (the last of the inertia, a hesitant drag) is credited in proportion.
-const FULL_SPEED = 1;
+const FULL_SPEED = 0.5;
 // A finger moves far less than a wheel reports, and a drag is short: count it
 // double.
 const TOUCH_GAIN = 2;
@@ -43,14 +52,22 @@ const DRAIN_MS = 700;
 // The bar eases between events over this long, which smooths out a mouse wheel.
 const FILL_EASE_MS = 100;
 
-// After the page opens, wheel events are swallowed until they pause for this
-// long, and for this long at most.
-const QUIET_MS = 120;
-const ABSORB_MAX_MS = 1500;
+// After the page opens, what is left of the push is kept away from it: for at
+// least `ABSORB_MIN_MS` (the other page has to load and slide in), then until
+// the input has paused for `QUIET_MS`, and for `ABSORB_MAX_MS` at most. The
+// pause is looked for every `ABSORB_POLL_MS`.
+const QUIET_MS = 150;
+const ABSORB_MIN_MS = 800;
+const ABSORB_MAX_MS = 3000;
+const ABSORB_POLL_MS = 50;
 
+// Scroll positions can be fractional, so an edge is "within a couple of pixels".
 function atEnd(): boolean {
-  // Scroll positions can be fractional, so the end is "within a couple of pixels".
   return window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+}
+
+function atStart(): boolean {
+  return window.scrollY <= 2;
 }
 
 function wheelPixels(event: WheelEvent): number {
@@ -74,39 +91,104 @@ function createMeter() {
   };
 }
 
-// The push that fills the bar is usually still coasting when the next page
+// The push that fills the bar is usually still coasting when the other page
 // opens, and what is left of it would scroll that page: it would open with its
-// banner already half out of view. So the rest of that gesture is swallowed.
-// Inertia arrives as an unbroken stream of wheel events, so the first pause
-// marks its end.
+// banner already half out of view. So the rest of that gesture is kept from
+// it, in two ways:
+//
+// - Wheel events are swallowed. Inertia arrives as an unbroken stream of them,
+//   so a pause marks its end.
+// - Scrolling that cannot be cancelled (a finger still dragging, or its fling)
+//   is undone instead: once the other page is in, it is held at its top.
+//
+// The pause is not trusted the first time it is seen. Opening a page keeps the
+// browser busy for a moment, and the events of that moment are delivered late:
+// right after it, the stream looks like it stopped when it has not. A pause
+// only counts if it is still there one check later.
 function absorbMomentum() {
-  let quiet = 0;
-  let limit = 0;
+  const from = window.location.pathname;
+  const started = performance.now();
+  let last = started;
+  let pauses = 0;
+  let poll = 0;
 
   const onWheel = (event: WheelEvent) => {
     event.preventDefault();
     // Keeps it from the page that is opening too: it must not count as a push.
-    event.stopPropagation();
-    window.clearTimeout(quiet);
-    quiet = window.setTimeout(stop, QUIET_MS);
+    event.stopImmediatePropagation();
+    last = performance.now();
   };
-  function stop() {
-    window.clearTimeout(quiet);
-    window.clearTimeout(limit);
+  const onDrag = () => {
+    last = performance.now();
+  };
+  const onScroll = () => {
+    if (window.location.pathname === from || window.scrollY === 0) return;
+    window.scrollTo({ top: 0, behavior: "instant" });
+    last = performance.now();
+  };
+  const stop = () => {
+    window.clearTimeout(poll);
     window.removeEventListener("wheel", onWheel, true);
-  }
+    window.removeEventListener("touchmove", onDrag);
+    window.removeEventListener("scroll", onScroll);
+  };
+  const check = () => {
+    const now = performance.now();
+    pauses = now - last >= QUIET_MS ? pauses + 1 : 0;
+    const settled = now - started >= ABSORB_MIN_MS && pauses >= 2;
+    if (settled || now - started >= ABSORB_MAX_MS) stop();
+    else poll = window.setTimeout(check, ABSORB_POLL_MS);
+  };
 
   window.addEventListener("wheel", onWheel, { capture: true, passive: false });
-  quiet = window.setTimeout(stop, QUIET_MS);
-  limit = window.setTimeout(stop, ABSORB_MAX_MS);
+  window.addEventListener("touchmove", onDrag, { passive: true });
+  window.addEventListener("scroll", onScroll, { passive: true });
+  poll = window.setTimeout(check, ABSORB_POLL_MS);
 }
 
-// Listens for pushes against the end of the page and calls `onConfirm` once
+// Reports how far a finger moved since its last event: positive when the drag
+// would scroll the page down. A drag only counts from its own `touchstart`, so
+// a finger still down from the page before (the drag that opened this one)
+// cannot carry on and open yet another. Returns a cleanup function.
+function watchDrag(onDrag: (pixels: number) => void): () => void {
+  let lastY: number | undefined;
+
+  const onStart = (event: TouchEvent) => {
+    lastY = event.touches.item(0)?.clientY;
+  };
+  const onMove = (event: TouchEvent) => {
+    const y = event.touches.item(0)?.clientY;
+    if (lastY !== undefined && y !== undefined) onDrag(lastY - y);
+    lastY = y;
+  };
+  const onEnd = () => {
+    lastY = undefined;
+  };
+
+  window.addEventListener("touchstart", onStart, { passive: true });
+  window.addEventListener("touchmove", onMove, { passive: true });
+  window.addEventListener("touchend", onEnd, { passive: true });
+  window.addEventListener("touchcancel", onEnd, { passive: true });
+  return () => {
+    window.removeEventListener("touchstart", onStart);
+    window.removeEventListener("touchmove", onMove);
+    window.removeEventListener("touchend", onEnd);
+    window.removeEventListener("touchcancel", onEnd);
+  };
+}
+
+// Listens for pushes against one edge of the page and calls `onConfirm` once
 // the bar on `target` is full. Returns a cleanup function.
-function watchPull(target: HTMLElement, onConfirm: () => void): () => void {
+function watchPull(
+  target: HTMLElement,
+  direction: PullDirection,
+  onConfirm: () => void,
+): () => void {
   const meter = createMeter();
+  // Turns "towards the watched edge" into a positive number of pixels.
+  const sign = direction === "down" ? 1 : -1;
+  const atEdge = direction === "down" ? atEnd : atStart;
   let confirmed = false;
-  let touchY = 0;
   let drain = 0;
 
   const show = (level: number, ms: number) => {
@@ -114,7 +196,7 @@ function watchPull(target: HTMLElement, onConfirm: () => void): () => void {
     target.style.setProperty("--pull-ms", `${Math.round(ms)}ms`);
   };
   const push = (pixels: number, gain: number) => {
-    if (confirmed || pixels <= 0 || !atEnd()) return;
+    if (confirmed || pixels <= 0 || !atEdge()) return;
 
     const level = meter(pixels, gain, performance.now());
     show(level, FILL_EASE_MS);
@@ -129,36 +211,47 @@ function watchPull(target: HTMLElement, onConfirm: () => void): () => void {
   };
   const onWheel = (event: WheelEvent) => {
     // With ctrl it is a pinch: zooming, not scrolling.
-    if (!event.ctrlKey) push(wheelPixels(event), 1);
-  };
-  const onTouchStart = (event: TouchEvent) => {
-    touchY = event.touches.item(0)?.clientY ?? 0;
-  };
-  const onTouchMove = (event: TouchEvent) => {
-    const y = event.touches.item(0)?.clientY ?? touchY;
-    push(touchY - y, TOUCH_GAIN);
-    touchY = y;
+    if (!event.ctrlKey) push(wheelPixels(event) * sign, 1);
   };
 
   // A page brought back from history still carries the bar it left with.
   show(0, 0);
   window.addEventListener("wheel", onWheel, { passive: true });
-  window.addEventListener("touchstart", onTouchStart, { passive: true });
-  window.addEventListener("touchmove", onTouchMove, { passive: true });
+  const stopDrag = watchDrag((pixels) => {
+    push(pixels * sign, TOUCH_GAIN);
+  });
   return () => {
     window.clearTimeout(drain);
     window.removeEventListener("wheel", onWheel);
-    window.removeEventListener("touchstart", onTouchStart);
-    window.removeEventListener("touchmove", onTouchMove);
+    stopDrag();
+  };
+}
+
+// On a phone, dragging down at the top of a page is the browser's own "pull to
+// refresh". While a page listens for that same drag, the gesture is kept for
+// the page. Returns a function that gives it back.
+function claimPullDown(): () => void {
+  const root = document.documentElement;
+  const previous = root.style.overscrollBehaviorY;
+  root.style.overscrollBehaviorY = "contain";
+  return () => {
+    root.style.overscrollBehaviorY = previous;
   };
 }
 
 /**
- * Navigates to `href` when the reader, already at the end of the page, keeps
- * scrolling for a moment. Attach the returned ref to the last element on the
- * page; it receives the progress as `--pull`.
+ * Navigates to `href` when the reader, already at one edge of the page, keeps
+ * scrolling against it for a moment: the end of the page for `down`, the top
+ * for `up`. Attach the returned ref to the element that shows the progress; it
+ * receives it as `--pull`. `onOpen` runs right before the navigation starts,
+ * while the page that is being left is still on screen; it must be stable
+ * across renders.
  */
-export function useScrollToContinue<T extends HTMLElement>(href: string) {
+export function useScrollToContinue<T extends HTMLElement>(
+  href: string,
+  direction: PullDirection = "down",
+  onOpen?: () => void,
+) {
   const router = useRouter();
   const targetRef = useRef<T>(null);
 
@@ -166,10 +259,16 @@ export function useScrollToContinue<T extends HTMLElement>(href: string) {
     const target = targetRef.current;
     if (!target) return () => {};
 
-    return watchPull(target, () => {
-      router.push(href, { transitionTypes: [PROJECT_OPEN] });
+    const release = direction === "up" ? claimPullDown() : () => {};
+    const stop = watchPull(target, direction, () => {
+      onOpen?.();
+      router.push(href, { transitionTypes: [TRANSITION_TYPE[direction]] });
     });
-  }, [href, router]);
+    return () => {
+      stop();
+      release();
+    };
+  }, [direction, href, onOpen, router]);
 
   return targetRef;
 }

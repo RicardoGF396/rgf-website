@@ -3,16 +3,13 @@ import { fbm, type Rgb, type Scene } from "./dither";
 type SkyPalette = { sky: Rgb; dots: Rgb; bird: Rgb };
 
 // Day: cream background (#F7F5EB) with a soft beige dither (#E3DFCE) for
-// clouds and haze. Birds use the mountain's deepest shadow (#423808).
-const DAY: SkyPalette = { sky: [247, 245, 235], dots: [227, 223, 206], bird: [66, 56, 8] };
+// clouds and haze. Birds use the mountain's deepest shadow (#0E3426).
+const DAY: SkyPalette = { sky: [247, 245, 235], dots: [227, 223, 206], bird: [14, 52, 38] };
 
 // Night, for the dark theme: the same scene with the lights off. A warm
 // near-black (#161511), clouds one step lighter (#2A271E), and the birds take
 // the day's beige so they still read against it.
 const NIGHT: SkyPalette = { sky: [22, 21, 17], dots: [42, 39, 30], bird: [227, 223, 206] };
-
-/** The day sky. The mountain keeps it as its brightest highlight at night too. */
-export const SKY: Rgb = DAY.sky;
 
 // The canvas is painted pixel by pixel, out of reach of CSS, so it follows the
 // system theme itself. One query for every scene on the page; it is read once

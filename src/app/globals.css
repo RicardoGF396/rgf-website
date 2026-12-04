@@ -129,6 +129,42 @@
   }
 }
 
+/* A button in low relief, the way buttons used to be drawn: no visible border,
+   just light. Three inset shadows make the edge, so it follows `rounded-*`:
+   a dark lip along the bottom, a hairline rim all around, and a highlight
+   that catches the top. With a faint sheen over the fill, the face reads as
+   slightly domed, and the edge as a border that goes from light to dark.
+   Pressed (held down, or while the menu it opens is showing) the light goes:
+   the sheen is dropped and a shadow falls in from the top instead.
+
+   The fill is the element's own `bg-*`. The values are tuned for a fill at the
+   far end of the zinc scale, which is dark on the light theme and light on the
+   dark one, so each theme has its own set. */
+@utility button-raised {
+  --raised-sheen: linear-gradient(to bottom, transparent 60%, rgb(255 255 255 / 0.16));
+  --raised-edge:
+    inset 0 -1px 0 1px rgb(0 0 0 / 0.8), inset 0 0 0 1px rgb(255 255 255 / 0.1),
+    inset 0 0.5px 0 1.5px rgb(255 255 255 / 0.28), 0 1px 2px rgb(0 0 0 / 0.25);
+  --raised-pressed: inset 0 3px 0 0 rgb(0 0 0 / 0.9), inset 0 0 0 1px rgb(0 0 0 / 0.6);
+
+  background-image: var(--raised-sheen);
+  box-shadow: var(--raised-edge);
+
+  &:active,
+  &[data-popup-open] {
+    background-image: none;
+    box-shadow: var(--raised-pressed);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    --raised-sheen: linear-gradient(to bottom, transparent 60%, rgb(0 0 0 / 0.08));
+    --raised-edge:
+      inset 0 -1px 0 0 rgb(0 0 0 / 0.35), inset 0 0 0 1px rgb(0 0 0 / 0.14),
+      inset 0 0.5px 0 1.5px rgb(255 255 255 / 0.95), 0 1px 2px rgb(0 0 0 / 0.4);
+    --raised-pressed: inset 0 2px 1px 0 rgb(0 0 0 / 0.3), inset 0 0 0 1px rgb(0 0 0 / 0.18);
+  }
+}
+
 /* A box with the proportions of an image (`--cover-ratio` is width / height)
    that covers its container exactly like `object-fit: cover` would, except the
    overflow is real: the container clips it. The container needs
@@ -149,6 +185,8 @@
      `project-cover`.
    - `layer`: flies on its own inside the nearest named ancestor.
    - `frame`: a layer that clips the layers inside it.
+   - `label`: a layer as big as the cover, with something in its bottom-left
+     corner that should keep to that corner.
    Browsers without nested groups skip all three blocks: the pieces then stay
    part of the cover's snapshot, which cross-fades instead. */
 @utility project-cover-root {
@@ -168,6 +206,13 @@
   @supports (view-transition-group: nearest) {
     view-transition-name: var(--vt-name);
     view-transition-class: project-cover-layer project-cover-frame;
+    view-transition-group: nearest;
+  }
+}
+@utility project-cover-label {
+  @supports (view-transition-group: nearest) {
+    view-transition-name: var(--vt-name);
+    view-transition-class: project-cover-layer project-cover-label;
     view-transition-group: nearest;
   }
 }
@@ -205,6 +250,23 @@
   border-radius: var(--radius-xl);
 }
 
+/* A card's label exists on the card only, so its layer would sit still at a
+   fixed distance from the top of a cover that is changing height, and hang
+   below it mid-flight. Instead the layer is stretched over the moving cover
+   and its snapshot is pinned, unscaled, to the bottom-left corner. */
+::view-transition-group(.project-cover-label) {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: none;
+}
+::view-transition-old(.project-cover-label),
+::view-transition-new(.project-cover-label) {
+  height: 100%;
+  object-fit: none;
+  object-position: left bottom;
+}
+
 /* Stacking, bottom to top: the page and the covers left behind, the body of
    the project page, the flying cover, the back link that sits on the banner. */
 ::view-transition-group(.project-content) {
@@ -215,6 +277,46 @@
 }
 ::view-transition-group(project-back) {
   z-index: 3;
+}
+
+/* The cover's own snapshot is the tile of a card: its background and border
+   (a banner has none, so that side is empty). It is stretched over the moving
+   box, so the border stays on the box's edge all the way, and it is kept
+   opaque rather than cross-faded: the picture covers it completely at the
+   banner's end and uncovers it as it shrinks into the card, so the border
+   grows out from under the picture. The fade is only for the last stretch near
+   the banner, where the stretched corners would stick out. */
+@supports (view-transition-group: nearest) {
+  ::view-transition-old(.project-cover),
+  ::view-transition-new(.project-cover) {
+    height: 100%;
+    mix-blend-mode: normal;
+  }
+  ::view-transition-old(.project-cover) {
+    animation-name: project-tile-leave;
+  }
+  ::view-transition-new(.project-cover) {
+    animation-name: project-tile-arrive;
+  }
+}
+
+@keyframes project-tile-leave {
+  0%,
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes project-tile-arrive {
+  0% {
+    opacity: 0;
+  }
+  25%,
+  100% {
+    opacity: 1;
+  }
 }
 
 /* Without nested groups the whole cover is one snapshot. A card and a banner
@@ -245,6 +347,31 @@
   animation-timing-function: ease;
 }
 
+/* A card's shade and label have no place on the banner. On the cards that stay
+   behind they fade with their card, as above. On the cover that is flying they
+   have nothing to turn into, so they would sit on the picture at their card
+   size while it changes shape. Instead they are out of the way for the flight:
+   they fade out as it sets off, and on the way back they fade in again so that
+   they are there as the cover settles into the card. The fade is short, and
+   its own thing -- it is not meant to be followed, only to clear the picture
+   before the shape starts changing in earnest.
+
+   The flying cover is the one React has put its `share` class on, as an inline
+   `view-transition-class`; that is what the attribute selector looks for. The
+   extra class it hands down is what the two rules after it go by. */
+.project-cover-root[style*="view-transition-class"] [data-cover-aside="shade"] {
+  view-transition-class: project-cover-layer project-cover-aside;
+}
+.project-cover-root[style*="view-transition-class"] [data-cover-aside="label"] {
+  view-transition-class: project-cover-layer project-cover-label project-cover-aside;
+}
+::view-transition-old(.project-cover-aside):only-child {
+  animation: 300ms ease-out both project-fade-out;
+}
+::view-transition-new(.project-cover-aside):only-child {
+  animation: 300ms ease-out 340ms both project-fade;
+}
+
 /* What is new on the project page arrives once the cover is well on its way,
    and leaves before it heads back. `:only-child` is "this element exists on
    one side of the navigation only", i.e. it is entering or leaving. */
@@ -259,8 +386,92 @@
   animation: 160ms ease-in both project-fade reverse;
 }
 
+/* ---- Project page -> next / previous project ----
+   Scrolling past the end of a project page opens the next one, and past its
+   top the previous one (use-scroll-to-continue.ts). Two projects have nothing
+   in common to morph, so the whole page moves instead. The classes come from
+   the <ViewTransition> around the page in project-detail.tsx.
+
+   For that to read as one page moving, its pieces must not animate on their
+   own. During these two navigations the cover, the body and the back link give
+   up their names, which puts them back in the snapshot of the page. The index
+   takes one instead (it is the same box on every project), so it stays where
+   it is, back link included, while the page moves past it. */
+html:active-view-transition-type(project-next, project-previous)
+  :is(
+    .project-cover-root,
+    .project-cover-layer,
+    .project-cover-frame,
+    .project-cover-label,
+    [data-toc-source],
+    [data-back-link]
+  ) {
+  view-transition-name: none !important;
+}
+html:active-view-transition-type(project-next, project-previous) [data-project-toc] {
+  view-transition-name: project-toc;
+}
+::view-transition-group(project-toc) {
+  z-index: 3;
+}
+
+/* To the next project: the scroll goes on. The end of a page already shows the
+   top of the next one (next-peek.tsx), `--project-scroll` below the top of the
+   window. The new page starts exactly over that glimpse, and both pages then
+   travel up by that distance, at the same pace and without fading: what the
+   reader sees is the page they were on scrolling a little further, until the
+   next project's top reaches the top of the window. The distance is measured
+   when the page is left (next-project.tsx); the fallback is a guess. */
+::view-transition-old(.project-next) {
+  animation: 700ms cubic-bezier(0.4, 0, 0.1, 1) both project-scroll-away;
+}
+::view-transition-new(.project-next) {
+  animation: 700ms cubic-bezier(0.4, 0, 0.1, 1) both project-scroll-in;
+}
+
+@keyframes project-scroll-away {
+  to {
+    translate: 0 calc(-1 * var(--project-scroll, 80vh));
+  }
+}
+@keyframes project-scroll-in {
+  from {
+    translate: 0 var(--project-scroll, 80vh);
+  }
+}
+
+/* To the previous project: nothing of it is on screen beforehand, so the old
+   page gets out of the way downwards, fast, and the new one follows it in from
+   above once the old one is nearly gone. */
+::view-transition-old(.project-previous) {
+  --project-shift: 4rem;
+  animation: 220ms ease-in both project-leave;
+}
+::view-transition-new(.project-previous) {
+  --project-shift: -6rem;
+  animation: 520ms cubic-bezier(0.2, 0, 0, 1) 140ms both project-arrive;
+}
+
+@keyframes project-leave {
+  to {
+    opacity: 0;
+    translate: 0 var(--project-shift);
+  }
+}
+@keyframes project-arrive {
+  from {
+    opacity: 0;
+    translate: 0 var(--project-shift);
+  }
+}
+
 @keyframes project-fade {
   from {
+    opacity: 0;
+  }
+}
+@keyframes project-fade-out {
+  to {
     opacity: 0;
   }
 }
