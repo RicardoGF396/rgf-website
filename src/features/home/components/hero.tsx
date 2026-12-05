@@ -1,4 +1,5 @@
 import { LeonGaze } from "@/components/leon-gaze/leon-gaze";
+import { siteConfig } from "@/config/site";
 
 import { HeroActions } from "./hero-actions";
 
@@ -18,7 +19,7 @@ export function Hero() {
 
       <div className="flex w-full flex-col gap-1">
         <p className="max-w-md text-left text-lg font-semibold tracking-tighter text-zinc-700">
-          I code and design ideas into real products.
+          {siteConfig.tagline}
         </p>
         <p className="max-w-xl text-left text-sm font-normal text-zinc-500">
           Over time, I went from handling only the operational side to getting involved from the

@@ -1,4 +1,5 @@
-import { CERTIFICATIONS_URL, certifications } from "../lib/resume";
+import { CERTIFICATIONS_URL, certifications } from "@/lib/qualifications";
+
 import { AboutSection } from "./about-section";
 import { ResumeList } from "./resume-list";
 

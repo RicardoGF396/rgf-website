@@ -1,9 +1,8 @@
 import Image from "next/image";
 
 import { ChevronDownIcon } from "@/components/ui/social-icons";
+import { jobs, type Job } from "@/lib/resume";
 
-import { jobs } from "../lib/resume";
-import type { Job } from "../types";
 import { AboutSection } from "./about-section";
 import { RichText } from "./rich-text";
 import { TagList } from "./tag-list";

@@ -1,5 +1,5 @@
-import { skillGroups } from "../lib/resume";
-import type { SkillGroup } from "../types";
+import { skillGroups, type SkillGroup } from "@/lib/qualifications";
+
 import { AboutSection } from "./about-section";
 import { TagList } from "./tag-list";
 

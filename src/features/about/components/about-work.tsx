@@ -1,5 +1,5 @@
-import { works } from "../lib/resume";
-import type { Work } from "../types";
+import { works, type Work } from "@/lib/resume";
+
 import { AboutSection } from "./about-section";
 import { RichText } from "./rich-text";
 import { TagList } from "./tag-list";

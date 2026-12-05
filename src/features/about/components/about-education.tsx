@@ -1,4 +1,5 @@
-import { degrees } from "../lib/resume";
+import { degrees } from "@/lib/qualifications";
+
 import { AboutSection } from "./about-section";
 import { ResumeList } from "./resume-list";
 

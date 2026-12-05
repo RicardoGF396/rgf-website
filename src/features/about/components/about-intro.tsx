@@ -1,7 +1,7 @@
 export function AboutIntro() {
   return (
     <section className="mx-auto flex max-w-130 flex-col items-start justify-start gap-1 py-8">
-      <h1 className="text-left text-xl font-semibold tracking-tighter text-zinc-800">This is me</h1>
+      <h2 className="text-left text-xl font-semibold tracking-tighter text-zinc-800">This is me</h2>
       <br />
       <p className="text-left text-base leading-7 text-zinc-600">
         I started working halfway through university, at small companies in Mexico: coding, talking

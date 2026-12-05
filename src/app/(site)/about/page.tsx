@@ -13,6 +13,9 @@ import {
 
 export const metadata: Metadata = {
   title: "About",
+  description:
+    "The CV of Ricardo González Flores: roles at Cloudgenia, Wicode, Zeeto and CBQA Solutions, the projects behind each one, skills, education and certifications.",
+  alternates: { canonical: "/about" },
 };
 
 export default function AboutPage() {

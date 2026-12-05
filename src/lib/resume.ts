@@ -1,4 +1,39 @@
-import type { Certification, Degree, Job, SkillGroup, Work } from "../types";
+/* The CV in one place.
+ *
+ * Shared (not feature code) because the About page renders it and
+ * `lib/person-schema.ts` turns it into the JSON-LD that every page carries,
+ * and shared code may not import a feature.
+ *
+ * `period` is what a reader sees; `start` and `end` are the same dates in a
+ * form a machine can sort and compare. Keep them in step. */
+
+export type Job = {
+  company: string;
+  /** Square icon in `public/companies`; the corners are rounded in CSS. */
+  logo: string;
+  role: string;
+  /** What the reader sees. */
+  period: string;
+  /** ISO 8601, as precise as `period` is: "2024-11" or "2024". */
+  start: string;
+  /** Same, or null while the job is current. */
+  end: string | null;
+  /** One line, always visible: what the job was, for a reader who is skimming. */
+  summary: string;
+  /** What I did there, behind the disclosure. A handful of short points. */
+  highlights: string[];
+  stack: string[];
+};
+
+export type Work = {
+  name: string;
+  /** Who it was built at or for. */
+  company: string;
+  year: string;
+  /** One sentence: what the project was. `**bold**` marks what a recruiter skims for. */
+  summary: string;
+  stack: string[];
+};
 
 // Newest first. `summary` is all a skimming reader sees; `highlights` and
 // `stack` open on demand.
@@ -8,6 +43,8 @@ export const jobs: Job[] = [
     logo: "/companies/cloudgenia.png",
     role: "UX/UI Design Lead → Fullstack & UX/UI Lead",
     period: "Jan 2026 — Nov 2026",
+    start: "2026-01",
+    end: "2026-11",
     summary:
       "Built the **design system behind 12 platforms** for the **Government of Guanajuato**, then led one of them as full-stack lead.",
     highlights: [
@@ -24,6 +61,8 @@ export const jobs: Job[] = [
     logo: "/companies/wicode.png",
     role: "Frontend Developer & UI/UX Designer Lead",
     period: "Nov 2024 — Present",
+    start: "2024-11",
+    end: null,
     summary:
       "UX/UI lead and front-end developer on **60+ products** at a software startup, across more than a dozen industries.",
     highlights: [
@@ -41,6 +80,8 @@ export const jobs: Job[] = [
     logo: "/companies/zeeto.png",
     role: "Front-end Developer & UI/UX Designer",
     period: "Dec 2024 — Dec 2025",
+    start: "2024-12",
+    end: "2025-12",
     summary:
       "Daily A/B tests that lifted **revenue per visitor 4–5%** across **30+ funnels**, and **sole developer** of an internal ad-generation platform.",
     highlights: [
@@ -57,6 +98,8 @@ export const jobs: Job[] = [
     logo: "/companies/penteon.png",
     role: "Front-end Lead",
     period: "2024",
+    start: "2024",
+    end: "2024",
     summary:
       "**Rebuilt the front end** of an IoT building-monitoring platform in React and Next.js.",
     highlights: [
@@ -71,6 +114,8 @@ export const jobs: Job[] = [
     logo: "/companies/cbqa.png",
     role: "Front-end Developer & UI/UX Design Lead",
     period: "Aug 2023 — Sep 2024",
+    start: "2023-08",
+    end: "2024-09",
     summary:
       "Front end and UX/UI for enterprise clients: a **picking system running in Heineken distribution centers**, plus work for **Toyota**.",
     highlights: [
@@ -86,6 +131,8 @@ export const jobs: Job[] = [
     logo: "/companies/setenal.png",
     role: "Front-end Developer & Designer",
     period: "2022 — 2023",
+    start: "2022-02",
+    end: "2023-04",
     summary:
       "**Sole designer**, and front-end developer, on the tire maintenance system **Holcim** used for its vehicles.",
     highlights: [
@@ -100,6 +147,8 @@ export const jobs: Job[] = [
     logo: "/companies/yocontigo.png",
     role: "Front-end Developer & UX/UI Designer (Intern)",
     period: "2021 — 2022",
+    start: "2021",
+    end: "2022",
     summary:
       "My first job: designed and built **15+ WordPress sites** for a software agency's clients, from LMS platforms to online stores.",
     highlights: [
@@ -154,119 +203,4 @@ export const works: Work[] = [
       "A radio station's app with live streaming and a favourite-band vote that drew **about 117,000 votes**. I **led UI/UX**.",
     stack: ["Flutter", "Next.js", "Node.js", "Figma"],
   },
-];
-
-export const skillGroups: SkillGroup[] = [
-  {
-    label: "Design",
-    skills: [
-      "Figma",
-      "Design systems",
-      "Prototyping",
-      "Storybook",
-      "Photoshop",
-      "Illustrator",
-      "Motion graphics",
-    ],
-  },
-  {
-    label: "Front-end",
-    skills: ["React", "Next.js", "Angular", "TypeScript", "JavaScript", "HTML", "CSS", "Tailwind"],
-  },
-  { label: "CMS & e-commerce", skills: ["Framer", "Shopify", "WordPress", "WooCommerce"] },
-  { label: "Mobile", skills: ["Flutter", "React Native", "Swift", "SwiftUI"] },
-  {
-    label: "State & UI",
-    skills: [
-      "Zustand",
-      "Redux Toolkit",
-      "ShadCN",
-      "Ant Design",
-      "Radix UI",
-      "Konva.js",
-      "GSAP",
-      "Lottie",
-    ],
-  },
-  {
-    label: "Backend & data",
-    skills: [
-      "Node.js",
-      ".NET",
-      "Keycloak",
-      "SSO (Google, Microsoft)",
-      "Supabase",
-      "PostgreSQL",
-      "SQL Server",
-      "Firebase",
-    ],
-  },
-  {
-    label: "Cloud & tooling",
-    skills: ["AWS (Practitioner)", "Vercel", "Git", "GitHub", "CI/CD"],
-  },
-  {
-    label: "Growth",
-    skills: [
-      "A/B testing",
-      "Funnel optimization",
-      "Looker",
-      "Google Analytics",
-      "Microsoft Clarity",
-      "Google Search Console",
-      "Meta Ads",
-    ],
-  },
-  {
-    label: "Process",
-    skills: ["Spec-Driven Development", "Jira", "ClickUp", "Client presentations & training"],
-  },
-  { label: "Languages", skills: ["Spanish (native)", "English (B2)"] },
-];
-
-export const degrees: Degree[] = [
-  {
-    school: "La Salle Bajío University",
-    degree: "BSc in Software Development and Computer Systems Engineering",
-    note: "GPA 9.6 / 10 (approx. 3.84 / 4.0) — graduated with Academic Excellence.",
-  },
-];
-
-// Where each credential can be verified.
-export const CERTIFICATIONS_URL =
-  "https://www.linkedin.com/in/ricardogf396/details/certifications/";
-
-// Newest first, named as issued. The AWS Cloud Practitioner entry is the
-// renewal (valid until Sep 2029); the original from Nov 2023 is left out.
-export const certifications: Certification[] = [
-  {
-    name: "AWS Certified Cloud Practitioner",
-    issuer: "Amazon Web Services (AWS)",
-    issued: "Sep 2026",
-  },
-  {
-    name: "AWS-DEVOPS-1: DevOps on AWS: Code, Build, and Test",
-    issuer: "edX",
-    issued: "Aug 2024",
-  },
-  { name: "React (Basic) Certificate", issuer: "HackerRank", issued: "Jul 2023" },
-  { name: "JavaScript (Basic) Certificate", issuer: "HackerRank", issued: "Jun 2023" },
-  { name: "Front End Development Libraries", issuer: "freeCodeCamp", issued: "Nov 2022" },
-  {
-    name: "WordPress Site Super Easy Crash Course for Beginners",
-    issuer: "Udemy",
-    issued: "Feb 2022",
-  },
-  { name: "JavaScript Algorithms and Data Structures", issuer: "freeCodeCamp", issued: "Jan 2022" },
-  {
-    name: "Angular para principiantes: Crea una aplicación real",
-    issuer: "Udemy",
-    issued: "Jan 2022",
-  },
-  { name: "Desarrollador Front-end", issuer: "Fundación Carlos Slim", issued: "Sep 2021" },
-  { name: "Curador de Datos", issuer: "Fundación Carlos Slim", issued: "Aug 2021" },
-  { name: "Reconversión Laboral", issuer: "Secretaría de Educación Pública", issued: "Aug 2021" },
-  { name: "Responsive Web Design", issuer: "freeCodeCamp", issued: "Aug 2021" },
-  { name: "Introducción al Desarrollo Web II", issuer: "Google España", issued: "Aug 2021" },
-  { name: "Introducción al Desarrollo Web I", issuer: "Google España", issued: "Aug 2021" },
 ];
