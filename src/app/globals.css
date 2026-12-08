@@ -175,7 +175,10 @@
   left: 50%;
   width: max(100cqw, 100cqh * var(--cover-ratio));
   height: max(100cqh, 100cqw / var(--cover-ratio));
-  translate: -50% -50%;
+  /* The box is larger than the frame, so it is the centring that decides what
+     gets cropped. `--cover-lift` slides it up, to put a chosen part of the
+     picture under the label (see `lift` in @/lib/projects). */
+  translate: -50% calc(-50% - var(--cover-lift, 0%));
 }
 
 /* The pieces of a project cover (project-cover.tsx) as view-transition layers;
@@ -488,5 +491,99 @@ html:active-view-transition-type(project-next, project-previous) [data-project-t
   ::view-transition-new(*) {
     animation-duration: 0s !important;
     animation-delay: 0s !important;
+  }
+}
+
+/* ---- The chat replay on the Hidroaliado page ----
+   See features/projects/components/hidroaliado-chat.
+
+   A message arrives in two moves. The row it sits in grows out of nothing,
+   which lifts the rest of the thread, and the message itself rises into the
+   space that just opened. Either one alone reads as a jump; together they read
+   as a conversation.
+
+   The curve is the same ease-out-quint everywhere: fast at first, then a long
+   settle. It is what makes a 400ms move feel unhurried. */
+@theme {
+  --animate-chat-open: chat-open 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-chat-rise: chat-rise 440ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-chat-dot: chat-dot 1.3s ease-in-out infinite;
+  --animate-chat-caret: chat-caret 1s steps(1, end) infinite;
+}
+
+/* `grid-template-rows` is animatable between `fr` values, which is the one way
+   to grow a box to a height nobody measured. The child clips the overflow, so
+   what is inside is revealed rather than squashed. */
+@keyframes chat-open {
+  from {
+    grid-template-rows: 0fr;
+  }
+  to {
+    grid-template-rows: 1fr;
+  }
+}
+
+/* The blur is the part doing the work: 3px is barely visible on its own, but
+   it keeps the first frames from reading as a hard edge sliding in. */
+@keyframes chat-rise {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+    filter: blur(3px);
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+    filter: blur(0);
+  }
+}
+
+/* The three dots of a typing indicator. Each one is held down for most of the
+   cycle and lifts briefly, so a delay between them makes the wave. */
+@keyframes chat-dot {
+  0%,
+  60%,
+  100% {
+    opacity: 0.35;
+    translate: 0 0;
+  }
+  30% {
+    opacity: 1;
+    translate: 0 -3px;
+  }
+}
+
+@keyframes chat-caret {
+  0%,
+  55% {
+    opacity: 1;
+  }
+  56%,
+  100% {
+    opacity: 0;
+  }
+}
+
+/* A pause that leaves the typing dots bouncing and the caret blinking is not a
+   pause. Freezing them where they are is, and the entrance halfway through a
+   move resumes from there rather than restarting. */
+@utility motion-paused {
+  &,
+  & * {
+    animation-play-state: paused;
+  }
+}
+
+/* Everything inside holds still for a reader who asked for less motion. The
+   replay also jumps straight to the end of the conversation (see the hook in
+   hidroaliado-chat.tsx); this is what stops the entrances playing on the way
+   there. */
+@utility motion-still {
+  @media (prefers-reduced-motion: reduce) {
+    &,
+    & * {
+      animation: none !important;
+      transition: none !important;
+    }
   }
 }

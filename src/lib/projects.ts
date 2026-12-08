@@ -1,8 +1,17 @@
 export type ProjectImage = {
+  /** The still. When `video` is set this is also its poster. */
   src: string;
   /** Natural size in pixels. Only the proportions matter. */
   width: number;
   height: number;
+  /** When set, the cover plays this on a loop instead of showing the still. */
+  video?: string;
+  /**
+   * Slides the crop up, as a percentage of the cover's own height, so a chosen
+   * part of the picture lands at the bottom of the card. 0 (the default) keeps
+   * it centred.
+   */
+  lift?: number;
 };
 
 export type Project = {
@@ -23,28 +32,42 @@ export type Project = {
 // page read it, and features may not import each other.
 export const projects: Project[] = [
   {
-    slug: "tombstone",
-    name: "Tombstone",
-    category: "CRM",
-    cover: { src: "/pe-01.jpg", width: 736, height: 1308 },
-    icon: "/dropbox-icon.webp",
-    summary: "A CRM built as a personal project.",
+    slug: "hidroaliado",
+    name: "Hidroaliado",
+    category: "CRM + Website + App",
+    cover: {
+      src: "/proyects-cover/hidroaliado/banner-poster.jpg",
+      video: "/proyects-cover/hidroaliado/banner-720.mp4",
+      width: 1920,
+      height: 1080,
+    },
+    icon: "/proyects-cover/hidroaliado/logo-hidroaliado.svg",
+    summary:
+      "A family hydraulics business taken online: a public catalog, ad campaigns, and a CRM I built to make sense of both.",
   },
   {
-    slug: "red-ventura",
-    name: "Red Ventura",
-    category: "Mobile App",
-    cover: { src: "/pe-01.jpg", width: 736, height: 1308 },
-    icon: "/dropbox-icon.webp",
-    summary: "A mobile app built as a personal project.",
+    slug: "naveo",
+    name: "Naveo",
+    category: "Logistics SaaS",
+    cover: { src: "/proyects-cover/naveo/naveo-cover.jpeg", width: 2904, height: 1726 },
+    icon: "/proyects-cover/naveo/logo-naveo.svg",
+    summary:
+      "Last-mile logistics for Mexican fleets: a command center on the web, an app for the driver, and a tracking page for whoever is waiting.",
   },
   {
     slug: "aldama-home",
     name: "Aldama Home",
     category: "Ecommerce",
-    cover: { src: "/pe-01.jpg", width: 736, height: 1308 },
-    icon: "/dropbox-icon.webp",
-    summary: "An ecommerce store built as a personal project.",
+    cover: {
+      src: "/proyects-cover/aldama/aldama-cover.jpg",
+      width: 1323,
+      height: 1536,
+      // Brings the dark sofa down behind the label, which is white.
+      lift: 15,
+    },
+    icon: "/proyects-cover/aldama/logo-aldama.svg",
+    summary:
+      "A Shopify store built to turn paid traffic into sales, and the agency site that grew around it.",
   },
 ];
 

@@ -67,7 +67,7 @@ export const siteConfig: SiteConfig = {
   nav: [
     { href: "/", label: "Home" },
     { href: "/about", label: "About" },
-    { href: "/lab", label: "Lab" },
+    /* { href: "/lab", label: "Lab" }, */
   ],
   links: {
     linkedin: "https://www.linkedin.com/in/ricardogf396/",

@@ -116,3 +116,149 @@ export function Gallery({ wide = false, children }: { wide?: boolean; children: 
     <div className={cn("grid items-start gap-3 sm:grid-cols-2", wide && WIDE)}>{children}</div>
   );
 }
+
+/** A row of figures: the number itself, and underneath it what it counts. */
+export function Stats({ items }: { items: Array<{ value: string; label: string }> }) {
+  return (
+    <dl className="grid gap-px overflow-hidden rounded-xl bg-border sm:grid-cols-3">
+      {items.map((item) => (
+        <div key={item.label} className="flex flex-col-reverse gap-1 bg-page p-4">
+          <dt className="text-xs text-zinc-500">{item.label}</dt>
+          <dd className="text-2xl font-semibold tracking-tighter text-zinc-800">{item.value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+/** A snippet of code, framed like the other media. */
+export function Code({
+  caption,
+  wide = false,
+  children,
+}: {
+  caption?: ReactNode;
+  wide?: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <Media caption={caption} wide={wide}>
+      <pre className="overflow-x-auto p-4 font-mono text-xs leading-6 text-zinc-700">
+        <code>{children}</code>
+      </pre>
+    </Media>
+  );
+}
+
+/**
+ * A dashed frame standing where a picture, a video or a screen recording is
+ * going to go, saying what belongs there. Every one of them is marked
+ * `AGREGAR CONTENIDO` in the content files (../content), so they are easy to
+ * find and swap for the real thing.
+ */
+export function Placeholder({
+  wide = false,
+  className,
+  children,
+}: {
+  wide?: boolean;
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <div
+      className={cn(
+        "flex items-center justify-center rounded-xl border-2 border-dashed border-zinc-300 bg-zinc-50 p-6 text-center",
+        className ?? "aspect-video",
+        wide && WIDE,
+      )}
+    >
+      <span className="max-w-sm text-sm text-zinc-500">{children}</span>
+    </div>
+  );
+}
+
+/** One entry of a Tree: a file, or a folder when it is given children. */
+export type TreeNode = {
+  name: string;
+  note?: string;
+  children?: TreeNode[];
+};
+
+const ROW = "flex items-center gap-2 py-1 font-mono text-xs";
+
+function Chevron() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      aria-hidden
+      className="size-3 shrink-0 text-zinc-400 transition-transform duration-150 group-open:rotate-90"
+    >
+      <path
+        d="m9 6 6 6-6 6"
+        stroke="currentColor"
+        strokeWidth="2.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function Note({ note }: { note: string | undefined }) {
+  if (note === undefined) return null;
+  return <span className="truncate font-sans text-zinc-400">{note}</span>;
+}
+
+function Branch({ nodes }: { nodes: TreeNode[] }) {
+  return (
+    <ul className="flex flex-col">
+      {nodes.map((node) =>
+        node.children === undefined ? (
+          <li key={node.name} className={`${ROW} pl-5`}>
+            <span className="size-1 shrink-0 rounded-full bg-zinc-300" />
+            <span className="text-zinc-600">{node.name}</span>
+            <Note note={node.note} />
+          </li>
+        ) : (
+          <li key={node.name}>
+            <details open className="group">
+              <summary
+                className={`${ROW} cursor-pointer list-none select-none marker:content-none`}
+              >
+                <Chevron />
+                <span className="font-medium text-zinc-800">{node.name}</span>
+                <Note note={node.note} />
+              </summary>
+              <div className="ml-[0.3125rem] border-l border-line pl-3">
+                <Branch nodes={node.children} />
+              </div>
+            </details>
+          </li>
+        ),
+      )}
+    </ul>
+  );
+}
+
+/**
+ * A folder tree, the way an editor's side panel draws one. Folders are
+ * `<details>`, so they fold and unfold with no JavaScript of ours and the
+ * whole thing stays a server component.
+ */
+export function Tree({
+  items,
+  caption,
+  wide = false,
+}: {
+  items: TreeNode[];
+  caption?: ReactNode;
+  wide?: boolean;
+}) {
+  return (
+    <Media caption={caption} wide={wide} className="overflow-x-auto p-4">
+      <Branch nodes={items} />
+    </Media>
+  );
+}

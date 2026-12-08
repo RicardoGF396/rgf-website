@@ -149,17 +149,16 @@ export function ProjectToc({ introLabel }: { introLabel: string }) {
 
   return (
     <div
-      // Anchored to the column, not to the window: its right edge stays 30rem
-      // left of the page's centre on any screen. That is half the text column
-      // (22.5rem), plus how far wide media reaches out of it (6rem), plus a
-      // 1.5rem gap. The box is only as wide as its longest entry, so the
-      // entries end at that edge instead of floating in a fixed-width box, and
-      // on narrower windows it shrinks to what is left of the margin. The
-      // padding (undone by the margin) keeps the button's shadow from being
-      // clipped by the scroll box. `data-project-toc`: globals.css keeps the
-      // index in place while the page moves on to another project.
+      // Pinned to the left edge of the window: its text starts 6rem in (the
+      // 0.25rem padding, undone by the margin, keeps the button's shadow from
+      // being clipped by the scroll box, so the box itself sits at 5.75rem).
+      // The box is only as wide as its longest entry, and the max-width stops
+      // it from reaching the content: half the text column (22.5rem) plus how
+      // far wide media reaches out of it (6rem) plus a 1.5rem gap, measured
+      // back from the centre of the page. `data-project-toc`: globals.css
+      // keeps the index in place while the page moves on to another project.
       data-project-toc
-      className="fixed top-8 right-[calc(50%+30rem)] -m-1 hidden max-h-[calc(100svh-4rem)] w-max max-w-[min(11rem,calc(50vw-31rem))] overflow-y-auto p-1 xl:block"
+      className="fixed top-8 left-24 -m-1 hidden max-h-[calc(100svh-4rem)] w-max max-w-[min(11rem,calc(50vw-34.5rem))] overflow-y-auto p-1 xl:block"
     >
       <BackLink className="mb-6" />
       <nav ref={navRef} aria-label="On this page">

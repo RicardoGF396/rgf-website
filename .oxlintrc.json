@@ -178,6 +178,15 @@
 
   "overrides": [
     {
+      // Each project write-up is one long component on purpose: it is prose,
+      // and splitting it would scatter the page across helpers nobody reuses.
+      "files": ["src/features/projects/content/**"],
+      "rules": {
+        "eslint/max-lines-per-function": "off",
+        "eslint/max-lines": "off"
+      }
+    },
+    {
       // Config files at the repo root are Node-only and may log.
       "files": ["*.config.{ts,mts,js,mjs}", "*.d.ts"],
       "rules": {

@@ -1,8 +1,8 @@
 import type { ComponentType } from "react";
 
 import { AldamaHome } from "./aldama-home";
-import { RedVentura } from "./red-ventura";
-import { Tombstone } from "./tombstone";
+import { Hidroaliado } from "./hidroaliado";
+import { Naveo } from "./naveo";
 
 // The body of each project page, by slug.
 //
@@ -14,7 +14,7 @@ import { Tombstone } from "./tombstone";
 // To add a project: add it to `@/lib/projects`, write `<slug>.tsx` here, and
 // list it below. A project that is not listed shows its one-line summary.
 export const projectContent: Partial<Record<string, ComponentType>> = {
-  tombstone: Tombstone,
-  "red-ventura": RedVentura,
+  hidroaliado: Hidroaliado,
+  naveo: Naveo,
   "aldama-home": AldamaHome,
 };
