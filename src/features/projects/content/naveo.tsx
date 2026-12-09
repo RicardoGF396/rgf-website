@@ -119,11 +119,13 @@ export function Naveo() {
         driver, and a link for whoever is waiting at the other end.
       </Lead>
 
-      {/* AGREGAR CONTENIDO: una toma del dashboard en escritorio y la app en el teléfono,
-          lado a lado. Si puedes, foto del teléfono montado en una camioneta. */}
-      <Placeholder className="aspect-16/9">
-        Opening shot: the dashboard on a laptop and the driver app on a phone, side by side.
-      </Placeholder>
+      {/* Solo el escritorio, no los dos lado a lado. El correo de la cuenta
+          asomaba en el borde izquierdo y va desenfocado. */}
+      <VideoContainer
+        src="/videos/naveo-dashboard.mp4"
+        className="aspect-1440/788"
+        disclaimer="The command center: the day's operating summary, and the historical analysis underneath it."
+      />
 
       <Section title="Three audiences, one database">
         <Text>
@@ -139,7 +141,7 @@ export function Naveo() {
       <Section title="How a driver signs in">
         <Text>
           Drivers do not have corporate email, and asking for one would have ended the pilot on day
-          one. So they sign in the way the fleet already talks: a fleet code — MX-105 — and an
+          one. So they sign in the way the fleet already talks: a fleet code — NAV-36BC — and an
           eight-character PIN the operator hands them.
         </Text>
         <Text>
@@ -154,11 +156,15 @@ export function Naveo() {
         <Code caption="Resolving the fleet code on the server, never in the app.">
           {"-- AGREGAR CONTENIDO: get_driver_email"}
         </Code>
-        {/* AGREGAR CONTENIDO: grabación de pantalla del login del conductor, 8-10 s:
-            escribe el código de flota, el PIN, y entra a la lista de viajes. */}
-        <Placeholder className="mx-auto aspect-9/16 max-w-xs">
-          Screen recording: the driver signs in with a fleet code and a PIN.
-        </Placeholder>
+        {/* Cortado antes de que empiece el PIN: iOS enseña un instante cada
+            carácter tecleado, así que los ocho se podían leer cuadro a cuadro. */}
+        <div className="mx-auto w-full max-w-xs">
+          <VideoContainer
+            src="/videos/naveo-driver-login.mp4"
+            className="aspect-650/1080"
+            disclaimer="Signing in on the driver's phone. The PIN entry is cut out: iOS flashes each character as it is typed."
+          />
+        </div>
       </Section>
 
       <Section title="The trip, one state at a time">
@@ -211,11 +217,11 @@ export function Naveo() {
           timeline that fills in as the driver advances. It exists so the question “where is my
           order” stops arriving by phone.
         </Text>
-        {/* AGREGAR CONTENIDO: captura o grabación de la página pública /track,
-            con la línea de tiempo a medio llenar. */}
-        <Placeholder className="aspect-16/10">
-          The public tracking page, with the timeline half filled in.
-        </Placeholder>
+        <VideoContainer
+          src="/videos/naveo-tracking.mp4"
+          className="aspect-1440/842"
+          disclaimer="The token link, copied off the order and opened in a clean browser: no account, no app, and the timeline as far as the driver has got."
+        />
       </Section>
 
       <Section title="What it costs, and why that way">
