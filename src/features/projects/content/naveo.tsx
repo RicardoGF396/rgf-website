@@ -1,7 +1,7 @@
 import { VideoContainer } from "@/components/video-container/video-container";
 
 import type { TreeNode } from "../components/blocks";
-import { Code, Lead, Media, Placeholder, Section, Stats, Text, Tree } from "../components/blocks";
+import { Code, Lead, Media, Section, Stats, Text, Tree } from "../components/blocks";
 
 // The driver app, as it is in the repository. One screen owns the trip; the
 // services under it each own one job.
@@ -186,11 +186,13 @@ export function Naveo() {
           and stops taking taps, and a delivery is closed by sliding, not tapping, so nothing
           finishes by accident.
         </Text>
-        {/* AGREGAR CONTENIDO: grabación de un viaje completo en la app, 20-30 s:
-            abrir viaje, ver la ruta, abrir navegación, tomar la evidencia, marcar entregado. */}
-        <Placeholder wide className="aspect-16/9">
-          Screen recording of a whole trip: route, navigation, evidence, delivered.
-        </Placeholder>
+        <div className="mx-auto w-full max-w-sm">
+          <VideoContainer
+            src="/videos/naveo-delivery.mp4"
+            className="aspect-700/1080"
+            disclaimer="One trip end to end: the route, the hand-off to Google Maps, the photo taken as evidence, and the slide that closes it."
+          />
+        </div>
       </Section>
 
       <Section title="A list that keeps up">
