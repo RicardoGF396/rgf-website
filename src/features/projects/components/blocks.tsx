@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 // content file is ordinary JSX and can use anything else next to them.
 
 // Media marked `wide` breaks out of the text column on large screens.
-const WIDE = "lg:-mx-24";
+export const WIDE = "lg:-mx-24";
 const COLUMN_SIZES = "(min-width: 768px) 720px, 100vw";
 const WIDE_SIZES = "(min-width: 1024px) 912px, 100vw";
 

@@ -1,5 +1,9 @@
+import { VideoContainer } from "@/components/video-container/video-container";
+
 import type { TreeNode } from "../components/blocks";
-import { Lead, Media, Placeholder, Section, Stats, Text, Tree } from "../components/blocks";
+import { Lead, Media, Section, Stats, Text, Tree, WIDE } from "../components/blocks";
+import type { PageBlock } from "../components/page-order";
+import { PageOrder } from "../components/page-order";
 
 const STORE = "https://aldama-home.myshopify.com";
 const AGENCY = "https://aldama-agency.vercel.app";
@@ -88,38 +92,30 @@ const SITE: TreeNode[] = [
 ];
 
 // The product page, in the order a visitor meets it.
-const PDP = [
-  { title: "Gallery", note: "The photographs first, with thumbnails and a lightbox." },
-  { title: "Buy", note: "Price, discount, the countdown, and the two buttons." },
+const PDP: PageBlock[] = [
   {
+    shape: "gallery",
+    title: "Gallery",
+    note: "The photographs first, with thumbnails and a lightbox.",
+  },
+  { shape: "buy", title: "Buy", note: "Price, discount, the countdown, and the two buttons." },
+  {
+    shape: "accordions",
     title: "Accordions",
     note: "Measurements, care, shipping — folded, so nobody has to scroll past them.",
   },
   {
+    shape: "video",
     title: "Video testimonials",
     note: "Real customers, on camera. This is the section that changes minds.",
   },
-  { title: "Benefits", note: "Why this blanket and not the cheaper one." },
-  { title: "Reviews", note: "Written proof, last, for whoever is still deciding." },
+  { shape: "benefits", title: "Benefits", note: "Why this blanket and not the cheaper one." },
+  {
+    shape: "reviews",
+    title: "Reviews",
+    note: "Written proof, last, for whoever is still deciding.",
+  },
 ];
-
-function PageOrder() {
-  return (
-    <ol className="flex flex-col gap-2">
-      {PDP.map((block, index) => (
-        <li key={block.title} className="flex items-start gap-3 rounded-xl bg-page p-3">
-          <span className="flex size-6 shrink-0 items-center justify-center rounded-md bg-surface text-xs font-semibold text-zinc-500">
-            {index + 1}
-          </span>
-          <span className="flex flex-col gap-0.5">
-            <span className="text-sm font-semibold text-zinc-800">{block.title}</span>
-            <span className="text-xs leading-5 text-zinc-500">{block.note}</span>
-          </span>
-        </li>
-      ))}
-    </ol>
-  );
-}
 
 export function AldamaHome() {
   return (
@@ -130,11 +126,11 @@ export function AldamaHome() {
         that taught me more than the sales did. The agency site grew out of it.
       </Lead>
 
-      {/* AGREGAR CONTENIDO: foto de producto de la Manta Ocre, o captura del PDP
-          completo en móvil (scroll largo, una sola imagen). */}
-      <Placeholder className="aspect-16/9">
-        Opening shot: the product, or the whole product page captured on mobile.
-      </Placeholder>
+      <VideoContainer
+        src="/videos/aldama-product-page.mp4"
+        className="aspect-1346/898"
+        disclaimer="The product page on a phone, top to bottom: the gallery, the price block, and the buy bar that follows you down."
+      />
 
       <Section title="The store">
         <Text>
@@ -153,11 +149,11 @@ export function AldamaHome() {
           items={THEME}
           caption="The theme, by layer. Each section carries its own styles and script."
         />
-        {/* AGREGAR CONTENIDO: captura del editor de temas de Shopify con las secciones
-            de la plantilla de producto listadas. */}
-        <Placeholder className="aspect-16/10">
-          The theme editor, with the product template’s sections listed.
-        </Placeholder>
+        <VideoContainer
+          src="/videos/aldama-theme-code.mp4"
+          className="aspect-1442/898"
+          disclaimer="product.liquid in the editor: the gallery section, and the loading hints the speed section argues for."
+        />
       </Section>
 
       <Section title="The product page, in order">
@@ -167,9 +163,9 @@ export function AldamaHome() {
         </Text>
         <Media
           caption="Every block is a section; the order is a decision, not an accident."
-          className="p-3 sm:p-4"
+          className="bg-transparent p-0"
         >
-          <PageOrder />
+          <PageOrder blocks={PDP} />
         </Media>
       </Section>
 
@@ -187,11 +183,15 @@ export function AldamaHome() {
           the bottom of the screen on mobile, a header that hides as you scroll down and comes back
           as you scroll up, and a welcome code you copy with one tap instead of typing.
         </Text>
-        {/* AGREGAR CONTENIDO: grabación en móvil, 15-20 s: scroll del PDP mostrando
-            la barra sticky, el contador, y el tap en "Buy now" hasta el checkout. */}
-        <Placeholder className="mx-auto aspect-9/16 max-w-xs">
-          Mobile recording: the sticky buy bar, the countdown, and Buy now into checkout.
-        </Placeholder>
+        {/* Filmada, no capturada de pantalla: el punto es que alguien la está
+            usando, así que la mano se queda en cuadro. */}
+        <div className="mx-auto w-full max-w-xs">
+          <VideoContainer
+            src="/videos/aldama-in-hand.mp4"
+            className="aspect-640/1138"
+            disclaimer="The page in someone's hands: the price block, the two buttons, the buy bar that stays put, and the testimonials playing."
+          />
+        </div>
       </Section>
 
       <Section title="Speed is a line in the ad budget">
@@ -209,11 +209,11 @@ export function AldamaHome() {
           stripped of their audio track beforehand — nobody watches a testimonial with the sound on,
           and the silence was worth a few hundred kilobytes.
         </Text>
-        {/* AGREGAR CONTENIDO: captura de PageSpeed o Lighthouse del PDP en móvil,
-            con el LCP visible. Es el dato que respalda esta sección. */}
-        <Placeholder className="aspect-16/10">
-          The Lighthouse or PageSpeed result for the product page on mobile.
-        </Placeholder>
+        <VideoContainer
+          src="/videos/aldama-pagespeed.mp4"
+          className="aspect-1678/984"
+          disclaimer="PageSpeed Insights on the storefront, mobile first and then desktop."
+        />
       </Section>
 
       <Section title="The first campaign">
@@ -236,11 +236,16 @@ export function AldamaHome() {
           honest on purpose: this campaign validated demand and taught me the audience. It did not
           turn a profit, and a return on ad spend from it would be a number with nothing behind it.
         </Text>
-        {/* AGREGAR CONTENIDO: captura del Administrador de Anuncios con el desglose
-            por edad y género (tapa el nombre de la cuenta). */}
-        <Placeholder wide className="aspect-16/9">
-          The Ads Manager breakdown by age and gender.
-        </Placeholder>
+        {/* Recortado por arriba a propósito, que es el "tapa el nombre de la
+            cuenta" de la nota vieja: la barra del navegador llevaba el id de la
+            cuenta publicitaria, el del negocio, y marcadores de otros proyectos. */}
+        <div className={WIDE}>
+          <VideoContainer
+            src="/videos/aldama-meta-results.mp4"
+            className="aspect-1678/984"
+            disclaimer="The campaign in Ads Manager: what it spent, what it bought, who it reached, and the creatives it ran."
+          />
+        </div>
       </Section>
 
       <Section title="The agency site">
@@ -256,10 +261,16 @@ export function AldamaHome() {
           written by hand.
         </Text>
         <Tree items={SITE} caption="The agency site. The studio lives inside it, at /studio." />
-        {/* AGREGAR CONTENIDO: captura del home de Aldama Agency y del studio de Sanity. */}
-        <Placeholder className="aspect-16/10">
-          The agency home page, and the Sanity studio next to it.
-        </Placeholder>
+        <VideoContainer
+          src="/videos/aldama-agency.mp4"
+          className="aspect-16/10"
+          disclaimer="Aldama Agency end to end: the home page, the plans, the questions, and the blog."
+        />
+        <VideoContainer
+          src="/videos/aldama-sanity-studio.mp4"
+          className="aspect-1678/984"
+          disclaimer="The studio at /studio: the posts, one of them open, and the releases that schedule them."
+        />
       </Section>
 
       <Section title="Two ways to build a store">
