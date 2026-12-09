@@ -58,7 +58,7 @@ export const siteConfig: SiteConfig = {
     name: "Ricardo González Flores",
     alternateName: "Cocho",
     jobTitle: "UX/UI Developer",
-    bio: "UX/UI developer with five years on both sides of the handoff: I design the interface in Figma and ship it in production code, on web (React, Next.js, Angular) and mobile (Flutter, React Native, Swift). I ran daily A/B testing at a US company, shipped a native iOS app to the App Store, and in 2026 led the design team behind 12 platforms for the Government of Guanajuato, built on a shared component library.",
+    bio: "UX/UI developer with five years on both sides of the handoff: I design the interface in Figma and ship it in production code, on web (React, Next.js, Angular) and mobile (Flutter, React Native, Swift). I ran daily A/B testing at a US company, built the interfaces of a native iOS app in Swift, and in 2026 led the design team behind 12 platforms for the Government of Guanajuato, all on a shared component library.",
     city: "León",
     region: "Guanajuato",
     country: "MX",

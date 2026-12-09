@@ -59,7 +59,7 @@ export const jobs: Job[] = [
   {
     company: "Wicode",
     logo: "/companies/wicode.png",
-    role: "Frontend Developer & UI/UX Designer Lead",
+    role: "Frontend Developer & UI/UX Designer Lead (Contract)",
     period: "Nov 2024 — Present",
     start: "2024-11",
     end: null,
@@ -112,7 +112,7 @@ export const jobs: Job[] = [
   {
     company: "CBQA Solutions",
     logo: "/companies/cbqa.png",
-    role: "Front-end Developer & UI/UX Design Lead",
+    role: "Front-end Developer & UI/UX Designer",
     period: "Aug 2023 — Sep 2024",
     start: "2023-08",
     end: "2024-09",
