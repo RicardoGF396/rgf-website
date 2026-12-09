@@ -98,6 +98,11 @@ export function Wicode() {
           rest, so any part of the site can look disordered without a single component knowing about
           it.
         </Text>
+        <VideoContainer
+          src="/videos/wicode-caos.mp4"
+          className="aspect-1440/900"
+          disclaimer="The switch in the menu, both ways. One attribute on the root element, and the stylesheet takes the whole page apart and puts it back together."
+        />
       </Section>
 
       <Section title="Two ways in that do not start with a form">
