@@ -5,7 +5,7 @@ import { Lead, Media, Section, Stats, Text, Tree, WIDE } from "../components/blo
 import type { PageBlock } from "../components/page-order";
 import { PageOrder } from "../components/page-order";
 
-const STORE = "https://aldama-home.myshopify.com";
+const STORE = "https://aldamahome.com";
 const AGENCY = "https://aldama-agency.vercel.app";
 
 const LINK = "text-zinc-800 underline underline-offset-4 hover:text-zinc-950";
@@ -282,12 +282,11 @@ export function AldamaHome() {
           the choice between them is a business decision before it is a technical one.
         </Text>
         <Text>
-          The store is on a free plan that has lapsed, so the live link is down for now; it takes an
-          afternoon to bring back if you want to see it working.{" "}
+          The store is still serving, so none of this has to be taken on faith.{" "}
           <a href={STORE} target="_blank" rel="noreferrer" className={LINK}>
             The storefront
           </a>{" "}
-          is where it lived.
+          is where it lives.
         </Text>
       </Section>
     </>

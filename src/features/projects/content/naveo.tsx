@@ -1,3 +1,5 @@
+import { VideoContainer } from "@/components/video-container/video-container";
+
 import type { TreeNode } from "../components/blocks";
 import { Code, Lead, Media, Placeholder, Section, Stats, Text, Tree } from "../components/blocks";
 
@@ -226,6 +228,11 @@ export function Naveo() {
           the decision is made in a conversation and the pilot needs someone to set up the branches
           and the first drivers.
         </Text>
+        <VideoContainer
+          src="/videos/naveo-landing.mp4"
+          className="aspect-1678/984"
+          disclaimer="The page a fleet lands on: what it does, what it costs, and a demo button where a signup form would be."
+        />
       </Section>
 
       <Section title="How it is built">
