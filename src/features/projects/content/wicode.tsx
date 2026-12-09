@@ -1,3 +1,5 @@
+import { VideoContainer } from "@/components/video-container/video-container";
+
 import type { TreeNode } from "../components/blocks";
 import { Figure, Gallery, Lead, Section, Stats, Text, Tree } from "../components/blocks";
 
@@ -83,6 +85,11 @@ export function Wicode() {
           collected into the system. The message lands in the table as order #1045, stock confirmed.
           That is the whole pitch, performed in about a second.
         </Text>
+        <VideoContainer
+          src="/videos/wicode-hero.mp4"
+          className="aspect-1440/900"
+          disclaimer="Loading the home page: the spreadsheet, the note and the WhatsApp message get collected, and the day's orders are left standing in their place."
+        />
         <Text>
           There is also a switch in the menu, “modo caos”, that puts the pieces back and leaves them
           there. It costs almost nothing to run: the state lives in a{" "}
@@ -140,6 +147,13 @@ export function Wicode() {
           decides what those turn into, so the four things wi can offer are the four things the
           interface knows how to do.
         </Text>
+        <div className="mx-auto w-full max-w-md">
+          <VideoContainer
+            src="/videos/wicode-wi.mp4"
+            className="aspect-880/866"
+            disclaimer="Asking wi the question the whole site is about. The button under the answer is one of those markers, turned into something the interface can do."
+          />
+        </div>
         <Gallery>
           <Figure
             src="/projects/wicode/casos.jpg"
