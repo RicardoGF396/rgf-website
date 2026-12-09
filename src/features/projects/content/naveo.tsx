@@ -194,6 +194,14 @@ export function Naveo() {
           keystroke. It also holds a live channel filtered to that driver, so an order assigned from
           the office appears at the top of their list without anyone asking them to pull to refresh.
         </Text>
+        {/* Empieza con la sesión ya iniciada y el correo de la cuenta va
+            desenfocado: la grabación original lo llevaba legible en la barra
+            lateral los 92 segundos. */}
+        <VideoContainer
+          src="/videos/naveo-panel.mp4"
+          className="aspect-1678/984"
+          disclaimer="The office side: the trips list, filtered by state and by client, and one order opened to its activity log."
+        />
       </Section>
 
       <Section title="What the person waiting sees">
