@@ -46,6 +46,11 @@ const PAGE_SLIDE = {
   default: "none",
 };
 
+/** "https://www.naveo.mx/" reads better in a page as "naveo.mx". */
+function hostOf(url: string): string {
+  return new URL(url).host.replace(/^www\./u, "");
+}
+
 export function ProjectDetail({ project }: { project: Project }) {
   const next = nextProject(project);
   const previous = previousProject(project);
@@ -68,6 +73,16 @@ export function ProjectDetail({ project }: { project: Project }) {
                 {project.name}
               </h1>
               <p className="text-sm font-medium text-zinc-400">{project.category}</p>
+              {project.url !== undefined && (
+                <a
+                  href={project.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="mt-1 w-fit text-sm font-medium text-zinc-500 underline decoration-line underline-offset-4 transition-colors hover:text-zinc-800 hover:decoration-zinc-400"
+                >
+                  {hostOf(project.url)} ↗
+                </a>
+              )}
             </div>
             <div className="flex flex-col gap-6">
               {Content ? <Content /> : <Text>{project.summary}</Text>}

@@ -26,11 +26,30 @@ export type Project = {
    * is written in `features/projects/content/<slug>.tsx`.
    */
   summary: string;
+  /**
+   * The thing itself, live. Shown under the title on the project page, as the
+   * bare host. Left out when there is nothing public to send a reader to.
+   */
+  url?: string;
 };
 
 // Shared (not feature code) because both the home bento grid and the project
 // page read it, and features may not import each other.
 export const projects: Project[] = [
+  {
+    slug: "wicode",
+    name: "wicode",
+    category: "Agency site · Design + Build",
+    cover: {
+      src: "/proyects-cover/wicode/wicode-cover.jpg",
+      width: 1056,
+      height: 1200,
+    },
+    icon: "/proyects-cover/wicode/logo-wicode.svg",
+    summary:
+      "An agency site rebuilt from one scrolling page into nineteen, so it could take paid traffic in January and count what it brings.",
+    url: "https://wicode-website-beta.vercel.app",
+  },
   {
     slug: "hidroaliado",
     name: "Hidroaliado",
@@ -44,6 +63,7 @@ export const projects: Project[] = [
     icon: "/proyects-cover/hidroaliado/logo-hidroaliado.svg",
     summary:
       "A family hydraulics business taken online: a public catalog, ad campaigns, and a CRM I built to make sense of both.",
+    url: "https://hidroaliado.com",
   },
   {
     slug: "naveo",
@@ -53,6 +73,7 @@ export const projects: Project[] = [
     icon: "/proyects-cover/naveo/logo-naveo.svg",
     summary:
       "Last-mile logistics for Mexican fleets: a command center on the web, an app for the driver, and a tracking page for whoever is waiting.",
+    url: "https://naveo.mx",
   },
   {
     slug: "aldama-home",
@@ -68,6 +89,7 @@ export const projects: Project[] = [
     icon: "/proyects-cover/aldama/logo-aldama.svg",
     summary:
       "A Shopify store built to turn paid traffic into sales, and the agency site that grew around it.",
+    url: "https://aldamahome.com",
   },
 ];
 
