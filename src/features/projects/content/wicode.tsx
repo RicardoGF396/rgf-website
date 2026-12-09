@@ -109,26 +109,22 @@ export function Wicode() {
         <Text>
           Asking a stranger for their email first is how most of these sites lose them. Both
           entrances here give something away before they ask for anything. The calculator puts a
-          number on the disorder from four inputs and a sector, and only offers to email the result
-          afterwards. The diagnosis is eight short steps that end in a map of which modules the
-          business needs, a lead, and a date in the calendar.
+          number on the disorder from three figures and a sector, and only offers to email the
+          result afterwards. The diagnosis is eight short steps that end in a map of which modules
+          the business needs, a lead, and a date in the calendar.
         </Text>
-        <Gallery>
-          <Figure
-            src="/projects/wicode/calculadora.jpg"
-            alt="The calculator, showing what the disorder costs per month"
-            width={1600}
-            height={1000}
-            caption="Four inputs and a sector. The figure moves before anyone is asked for a name."
-          />
-          <Figure
-            src="/projects/wicode/diagnostico.jpg"
-            alt="The first step of the diagnosis, asked by the assistant"
-            width={1600}
-            height={1000}
-            caption="The diagnosis opens as a question, not a form."
-          />
-        </Gallery>
+        <VideoContainer
+          src="/videos/wicode-calculadora.mp4"
+          className="aspect-1440/1040"
+          disclaimer="Three figures and a sector, and the number moves with them — before anyone is asked for a name. Picking your own values is what switches the sector to “personalizado”."
+        />
+        <Figure
+          src="/projects/wicode/diagnostico.jpg"
+          alt="The first step of the diagnosis, asked by the assistant"
+          width={1600}
+          height={1000}
+          caption="The diagnosis opens as a question, not a form."
+        />
         <Text>
           Every call to action on the site now points at the diagnosis. It is the only place a visit
           can turn into something, so it is the only place they go.
