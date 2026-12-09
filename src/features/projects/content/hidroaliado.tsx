@@ -1,7 +1,7 @@
 import { VideoContainer } from "@/components/video-container/video-container";
 
 import type { TreeNode } from "../components/blocks";
-import { Code, Gallery, Lead, Media, Section, Stats, Text, Tree } from "../components/blocks";
+import { Gallery, Lead, Media, Section, Stats, Text, Tree } from "../components/blocks";
 import type { CampaignPhase } from "../components/campaign-bars";
 import { CampaignBars } from "../components/campaign-bars";
 import { HidroaliadoChat } from "../components/hidroaliado-chat/hidroaliado-chat";
@@ -328,10 +328,6 @@ export function Hidroaliado() {
           deploy. What the site is allowed to see is a view of its own, and that is where the
           business data stops.
         </Text>
-        {/* AGREGAR CONTENIDO: pega aquí el SQL real de la vista catalog_public. */}
-        <Code caption="The public view: the only thing the site can read.">
-          {"-- AGREGAR CONTENIDO: catalog_public"}
-        </Code>
       </Section>
 
       <Section title="What comes next">

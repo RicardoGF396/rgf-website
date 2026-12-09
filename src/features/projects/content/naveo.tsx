@@ -1,7 +1,7 @@
 import { VideoContainer } from "@/components/video-container/video-container";
 
 import type { TreeNode } from "../components/blocks";
-import { Code, Lead, Media, Section, Stats, Text, Tree } from "../components/blocks";
+import { Lead, Media, Section, Stats, Text, Tree } from "../components/blocks";
 
 // The driver app, as it is in the repository. One screen owns the trip; the
 // services under it each own one job.
@@ -151,11 +151,6 @@ export function Naveo() {
           Level Security does, so a driver who guessed another fleet’s code would still see an empty
           list.
         </Text>
-        {/* AGREGAR CONTENIDO: pega el cuerpo real de la Edge Function o del RPC
-            get_driver_email (sin claves). */}
-        <Code caption="Resolving the fleet code on the server, never in the app.">
-          {"-- AGREGAR CONTENIDO: get_driver_email"}
-        </Code>
         {/* Cortado antes de que empiece el PIN: iOS enseña un instante cada
             carácter tecleado, así que los ocho se podían leer cuadro a cuadro. */}
         <div className="mx-auto w-full max-w-xs">
