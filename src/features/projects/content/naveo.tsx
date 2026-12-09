@@ -210,9 +210,9 @@ export function Naveo() {
       <Section title="What the person waiting sees">
         <Text>
           The tracking page is the part I would defend hardest, because it is the only one the end
-          customer ever opens. It needs no account and no app: a link with a token, a map, and a
-          timeline that fills in as the driver advances. It exists so the question “where is my
-          order” stops arriving by phone.
+          customer ever opens. It needs no account and no app: a link with a token and a timeline
+          that fills in as the driver advances. It exists so the question “where is my order” stops
+          arriving by phone.
         </Text>
         <VideoContainer
           src="/videos/naveo-tracking.mp4"
