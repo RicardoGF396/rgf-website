@@ -16,6 +16,21 @@ function WorkRow({ work }: { work: Work }) {
       <p className="text-sm leading-6 text-zinc-600">
         <RichText text={work.summary} />
       </p>
+      {work.links !== undefined && (
+        <div className="mt-0.5 flex flex-wrap gap-x-4 gap-y-1">
+          {work.links.map((link) => (
+            <a
+              key={link.href}
+              href={link.href}
+              target="_blank"
+              rel="noreferrer"
+              className="text-sm font-medium text-zinc-500 underline decoration-line underline-offset-4 transition-colors hover:text-zinc-800 hover:decoration-zinc-400"
+            >
+              {link.label} ↗
+            </a>
+          ))}
+        </div>
+      )}
       <TagList items={work.stack} className="mt-1.5" />
     </li>
   );

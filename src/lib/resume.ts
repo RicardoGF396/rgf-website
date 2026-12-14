@@ -33,6 +33,8 @@ export type Work = {
   /** One sentence: what the project was. `**bold**` marks what a recruiter skims for. */
   summary: string;
   stack: string[];
+  /** Where it can be opened, if it shipped somewhere public (an app store, a URL). */
+  links?: Array<{ label: string; href: string }>;
 };
 
 // Newest first. `summary` is all a skimming reader sees; `highlights` and
@@ -200,7 +202,32 @@ export const works: Work[] = [
     company: "Uanify",
     year: "2025",
     summary:
-      "A radio station's app with live streaming and a favourite-band vote that drew **about 117,000 votes**. I **led UI/UX**.",
+      "A radio station's app with live streaming and a favourite-band vote that drew **about 117,000 votes**. I **built it full-stack and designed it**.",
     stack: ["Flutter", "Next.js", "Node.js", "Figma"],
+    links: [
+      { label: "App Store", href: "https://apps.apple.com/mx/app/pura-banda/id6747795550" },
+      {
+        label: "Google Play",
+        href: "https://play.google.com/store/apps/details?id=com.uanify.pura_banda_app",
+      },
+    ],
+  },
+  {
+    name: "Don Cheto México",
+    company: "Uanify",
+    year: "2025",
+    summary:
+      "The Don Cheto radio show's app, with live streaming. **Shipped to both stores**; I was its **full-stack developer and designer**.",
+    stack: ["Flutter", "Next.js", "Node.js", "Figma"],
+    links: [
+      {
+        label: "App Store",
+        href: "https://apps.apple.com/mx/app/don-cheto-m%C3%A9xico/id6740042022",
+      },
+      {
+        label: "Google Play",
+        href: "https://play.google.com/store/apps/details?id=com.uanify.don.cheto.mexico",
+      },
+    ],
   },
 ];
