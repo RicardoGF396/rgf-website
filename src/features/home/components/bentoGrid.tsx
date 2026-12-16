@@ -19,15 +19,22 @@ const LAYOUT: Record<string, string> = {
   "rgf-ds": "lg:col-start-1 lg:row-start-3 lg:row-span-3",
   // Right square, same height band as the left one.
   wicode: "lg:col-start-4 lg:row-start-3 lg:row-span-3",
-  // Bottom-left, wide.
+  // Bottom row, split in half.
   naveo: "lg:col-start-1 lg:col-span-2 lg:row-start-6 lg:row-span-3",
-  // Bottom-centre square.
-  "aldama-home": "lg:col-start-3 lg:row-start-6 lg:row-span-3",
+  "aldama-home": "lg:col-start-3 lg:col-span-2 lg:row-start-6 lg:row-span-3",
 };
 
 // The cover draws the whole tile, border included, and morphs into the banner
 // of the project page (see project-cover.tsx).
-function BentoCard({ project, className }: { project: Project; className?: string }) {
+function BentoCard({
+  project,
+  className,
+  index,
+}: {
+  project: Project;
+  className?: string;
+  index: number;
+}) {
   return (
     <Link
       href={projectHref(project)}
@@ -36,8 +43,10 @@ function BentoCard({ project, className }: { project: Project; className?: strin
       prefetch
       transitionTypes={[PROJECT_OPEN]}
       aria-label={`${project.name}, ${project.category}`}
+      // Each tile settles in a touch after the one before it.
+      style={{ animationDelay: `${index * 70}ms` }}
       className={cn(
-        "group relative cursor-pointer rounded-2xl transition-transform duration-300 ease-out will-change-transform lg:hover:translate-y-0 lg:hover:scale-[1.015] lg:hover:rotate-0",
+        "group relative tile-enter cursor-pointer rounded-2xl transition-transform duration-300 ease-out will-change-transform lg:hover:scale-[1.015]",
         className,
       )}
     >
@@ -50,8 +59,13 @@ export function BentoGrid() {
   return (
     <div className="flex flex-col gap-1 px-3 py-4">
       <div className="grid auto-rows-[14rem] grid-cols-1 gap-5 py-6 sm:grid-cols-2 sm:gap-7 lg:auto-rows-[4.5rem] lg:grid-cols-4 lg:gap-x-6 lg:gap-y-4">
-        {projects.map((project) => (
-          <BentoCard key={project.slug} project={project} className={LAYOUT[project.slug]} />
+        {projects.map((project, index) => (
+          <BentoCard
+            key={project.slug}
+            project={project}
+            className={LAYOUT[project.slug]}
+            index={index}
+          />
         ))}
       </div>
       <p className="text-right text-xs text-zinc-400">Own projects</p>
