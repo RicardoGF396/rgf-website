@@ -4,24 +4,26 @@ import { PROJECT_CARD_SIZES, ProjectCover } from "@/components/project-cover/pro
 import { PROJECT_OPEN, projectHref, projects, type Project } from "@/lib/projects";
 import { cn } from "@/lib/utils";
 
-// Where each project sits on the grid, in the order of `projects`. On large
-// screens the tiles are placed by hand rather than flowed: the lead sits big in
-// the top centre, the others scatter around it, each tilted a touch and nudged
-// off the line so the whole thing reads as placed, not gridded. They straighten
-// on hover. On small screens it collapses to the lead over a tidy pair of rows.
-// A project past the fifth falls back to a single cell.
-const LAYOUT = [
-  // Lead — big, centred, top. Two columns wide, two rows tall.
-  "sm:col-span-2 sm:row-span-2 lg:col-start-2 lg:col-span-2 lg:row-start-1 lg:row-span-2 lg:-rotate-1",
-  // Top-left, dropped a little below the lead.
-  "lg:col-start-1 lg:row-start-1 lg:translate-y-6 lg:rotate-2",
-  // Mid-right, sitting at the lead's waist.
-  "lg:col-start-4 lg:row-start-2 lg:-translate-y-4 lg:-rotate-2",
+// Where each project sits on the grid, keyed by slug. On large screens the tiles
+// are placed by hand, all square to the axis (nothing tilted), but staggered by
+// size and height: the biggest sits centred and tall and rises above the rest; a
+// square sits on each side, dropped so their feet line up under it; a wide tile
+// and a square close it off along the bottom. The empty corners are deliberate.
+// On small screens it collapses to the biggest over a tidy pair of rows. A
+// project with no entry here falls back to a single cell.
+const LAYOUT: Record<string, string> = {
+  // Biggest: centred and tall, rising above the side tiles.
+  hidroaliado:
+    "sm:col-span-2 sm:row-span-2 lg:col-start-2 lg:col-span-2 lg:row-start-1 lg:row-span-5",
+  // Left square, dropped so its foot lines up under the big tile.
+  "rgf-ds": "lg:col-start-1 lg:row-start-3 lg:row-span-3",
+  // Right square, same height band as the left one.
+  wicode: "lg:col-start-4 lg:row-start-3 lg:row-span-3",
   // Bottom-left, wide.
-  "lg:col-start-1 lg:col-span-2 lg:row-start-3 lg:translate-y-2 lg:rotate-1",
-  // Bottom-right, wide, nudged down.
-  "lg:col-start-3 lg:col-span-2 lg:row-start-3 lg:translate-y-7 lg:-rotate-[1.5deg]",
-];
+  naveo: "lg:col-start-1 lg:col-span-2 lg:row-start-6 lg:row-span-3",
+  // Bottom-centre square.
+  "aldama-home": "lg:col-start-3 lg:row-start-6 lg:row-span-3",
+};
 
 // The cover draws the whole tile, border included, and morphs into the banner
 // of the project page (see project-cover.tsx).
@@ -47,9 +49,9 @@ function BentoCard({ project, className }: { project: Project; className?: strin
 export function BentoGrid() {
   return (
     <div className="flex flex-col gap-1 px-3 py-4">
-      <div className="grid auto-rows-[minmax(15rem,auto)] grid-cols-1 gap-5 py-6 sm:grid-cols-2 sm:gap-7 lg:grid-cols-4 lg:gap-x-10 lg:gap-y-12">
-        {projects.map((project, index) => (
-          <BentoCard key={project.slug} project={project} className={LAYOUT[index]} />
+      <div className="grid auto-rows-[14rem] grid-cols-1 gap-5 py-6 sm:grid-cols-2 sm:gap-7 lg:auto-rows-[4.5rem] lg:grid-cols-4 lg:gap-x-6 lg:gap-y-4">
+        {projects.map((project) => (
+          <BentoCard key={project.slug} project={project} className={LAYOUT[project.slug]} />
         ))}
       </div>
       <p className="text-right text-xs text-zinc-400">Own projects</p>
