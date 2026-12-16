@@ -37,6 +37,20 @@ export type Project = {
 // page read it, and features may not import each other.
 export const projects: Project[] = [
   {
+    slug: "rgf-ds",
+    name: "RGF DS",
+    category: "Design System · React library",
+    cover: {
+      src: "/proyects-cover/rgf-ds/ds-cover.jpg",
+      width: 2284,
+      height: 2041,
+    },
+    icon: "/proyects-cover/rgf-ds/logo-rgf-ds.svg",
+    summary:
+      "An accessible React component library I publish to npm, with docs, Storybook, and an MCP server that lets an AI agent build with it without reading the source.",
+    url: "https://rgf-design-system.vercel.app",
+  },
+  {
     slug: "wicode",
     name: "wicode",
     category: "Agency site · Design + Build",

@@ -4,14 +4,15 @@ import { PROJECT_CARD_SIZES, ProjectCover } from "@/components/project-cover/pro
 import { PROJECT_OPEN, projectHref, projects, type Project } from "@/lib/projects";
 import { cn } from "@/lib/utils";
 
-// Where each project sits on the grid, in the order of `projects`. Four tiles:
-// a square one that leads, two half-width beside it, and a full-width row to
-// close. A project past the fourth falls back to a single cell.
+// Where each project sits on the grid, in the order of `projects`. Five tiles:
+// a square one that leads (two rows tall), then four half-width cards that fill
+// the rest in pairs. A project past the fifth falls back to a single cell.
 const SPANS = [
   "sm:col-span-2 sm:row-span-2",
   "lg:col-span-2",
   "lg:col-span-2",
-  "sm:col-span-2 lg:col-span-4",
+  "lg:col-span-2",
+  "lg:col-span-2",
 ];
 
 // The cover draws the whole tile, border included, and morphs into the banner

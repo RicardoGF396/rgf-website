@@ -3,6 +3,7 @@ import type { ComponentType } from "react";
 import { AldamaHome } from "./aldama-home";
 import { Hidroaliado } from "./hidroaliado";
 import { Naveo } from "./naveo";
+import { RgfDs } from "./rgf-ds";
 import { Wicode } from "./wicode";
 
 // The body of each project page, by slug.
@@ -19,4 +20,5 @@ export const projectContent: Partial<Record<string, ComponentType>> = {
   naveo: Naveo,
   "aldama-home": AldamaHome,
   wicode: Wicode,
+  "rgf-ds": RgfDs,
 };
